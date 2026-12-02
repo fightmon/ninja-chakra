@@ -2669,7 +2669,7 @@
     SPIKE_DRAW: true, REFED_SPIKES: true, ABS_BALL: false,
     frameHalf: 21.5, arm: 9, stroke: 1.5, outline: 2.7, green: 0x7ae902, edge: 0x0a3c06, edgeAlpha: .6,
     cornerSpike: 8, sideSpike: 6.4, spikeHalf: 1.5, spikeGap: 2.5, spikeRule: 3,
-    markDepth: 41.6, lineDepth: 40.45, storePad: 2, seekDy: 40,
+    markDepth: 41.6, lineDepth: 41.55, storePad: 2, seekDy: 40,   // 2026-12-01 大毛:鎖定虛線 40.45→41.55(原本被盤面方塊 40.5 蓋住);現在壓在方塊/格內圖示(≤41.2)之上、角框 41.6 之下,同樣品頁;拖曳中方塊 56、托盤 50、彈窗/結算仍在上面
     breath: 600, breathScale: 1.07, emptyBreath: 1300, emptyFrom: .7, emptyTo: .42,
     lookX: 8, lookY: 5, lookAngle: 7, lookThreshold: 12, lookMs: 90, returnMs: 200,
     extendMs: 150, closeAt: 240, closeMs: 120, storeCloseMs: 200, markMs: 360, enterScale: 1.5, markVolume: .3, storeMarkVolume: .35,
