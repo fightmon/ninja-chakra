@@ -49,6 +49,8 @@ const homeHref = isEn ? '/en/' : '/';
 const playLabel = isEn ? 'Play' : '開始遊戲';
 const switchHref = alt ?? (isEn ? '/' : '/en/');
 const switchLabel = isEn ? '中' : 'EN';
+// GA4 評估 ID(G- 開頭)：換 ID 只改這一行；留空＝不載 GA
+const GA_ID = 'G-QF7M2Z2MHK';
 ---
 <!doctype html>
 <html lang={lang}>
@@ -76,6 +78,29 @@ const switchLabel = isEn ? '中' : 'EN';
 <meta name="twitter:image" content={ogImage} />
 <link rel="icon" type="image/png" href="/favicon.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<!-- GA4：只在正式網域 blockyusha.com 載入 gtag.js；本機 dev/preview 只記到 dataLayer，不送資料 -->
+<script is:inline define:vars={{ GA_ID }}>
+window.dataLayer = window.dataLayer || [];
+window.gtag = window.gtag || function () { dataLayer.push(arguments); };
+if (GA_ID && /^(www\.)?blockyusha\.com$/.test(location.hostname)) {
+  var ga = document.createElement('script'); ga.async = true;
+  ga.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+  document.head.appendChild(ga);
+  gtag('js', new Date());
+  gtag('config', GA_ID);
+}
+// 「開始玩」點擊：所有連到 /play/ 的連結，事件委派一次搞定
+var PLAY_LOC = { top: 'hero', play: 'demo', final: 'final' };
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+  var u; try { u = new URL(a.href, location.href); } catch (_) { return; }
+  if (u.origin !== location.origin || !/^\/play(\/|$)/.test(u.pathname)) return;
+  var s = a.closest('section');
+  var loc = a.closest('.mobmenu') ? 'nav_menu' : a.closest('header') ? 'nav' : a.closest('footer') ? 'footer'
+    : s ? (PLAY_LOC[s.id] || PLAY_LOC[s.classList[0]] || s.id || 'content') : 'content';
+  gtag('event', 'play_click', { link_location: loc, transport_type: 'beacon' });
+}, true);
+</script>
 <slot name="head" />
 </head>
 <body class={home ? "is-home" : undefined}>
