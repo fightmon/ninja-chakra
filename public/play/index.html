@@ -81,16 +81,16 @@
 
 <body>
   <div id="game"></div>
-  <!-- 2026-11-19 快取版本號(大毛拍板):自家 js 一律帶 ?v=;js 線上 max-age=4 小時且 Cloudflare 邊緣快取,換查詢字串才會拿新檔。【上線時:只要任何程式檔有變,把本檔所有「v=20261204a」與下一行 NB_ASSET_V 一起換新】格式 YYYYMMDD+英文小寫序號(同日第二次上線 b、c…);phaser.min.js 等第三方檔不加 -->
-  <script>window.NB_ASSET_V = '20261204a';</script>
-  <script src="i18n.js?v=20261204a"></script><!-- 多語(tr()/getLang/setLang):中文原文=key,查無回原文;要在所有遊戲腳本之前載 -->
-<script src="battle-core.js?v=20261204a"></script>
-<script src="battle-vfx.js?v=20261204a"></script>
-  <script src="round-core.js?v=20261204a"></script><!-- 🆕2026-11-06 三輪(階段(a)前端):塊池/怪倍率共用核心;只定義全域 RoundCore、無副作用;接線全在 ROUNDS 開關(?rounds=1 / localStorage nb_rounds=1)後,預設關 -->
-  <script src="enemy-core.js?v=20261204a"></script><!-- 🆕2026-11-06 P2:敵人機制核心(遊戲與 sim 共用);只定義全域 EnemyCore、無副作用;接線全在 NEWMECH 開關(?newmech=1 / localStorage nb_newmech=1)後,預設關 -->
-  <script src="enemy-fx.js?v=20261204a"></script><!-- 🆕2026-11-24 敵技演出 EFX:開關解析＋定位純計算(只定義全域 EnemyFX、無副作用);火城(步 2)預設開、其他步預設關,?efx=0 全關＝舊演出(2026-11-27;規格 spec-enemy-skill-fx.md) -->
-  <script src="fx-art.js?v=20261204a"></script><!-- 🆕2026-11-24 我方招式能量圖換無邊框版:貼圖 key→檔名對照表(全域 FxArt);?fxart=old 整批退回舊檔,刪表上一列=單張退回 -->
-  <script src="data-stages.js?v=20261204a"></script>
+  <!-- 2026-11-19 快取版本號(大毛拍板):自家 js 一律帶 ?v=;js 線上 max-age=4 小時且 Cloudflare 邊緣快取,換查詢字串才會拿新檔。【上線時:只要任何程式檔有變,把本檔所有「v=20261205a」與下一行 NB_ASSET_V 一起換新】格式 YYYYMMDD+英文小寫序號(同日第二次上線 b、c…);phaser.min.js 等第三方檔不加 -->
+  <script>window.NB_ASSET_V = '20261205a';</script>
+  <script src="i18n.js?v=20261205a"></script><!-- 多語(tr()/getLang/setLang):中文原文=key,查無回原文;要在所有遊戲腳本之前載 -->
+<script src="battle-core.js?v=20261205a"></script>
+<script src="battle-vfx.js?v=20261205a"></script>
+  <script src="round-core.js?v=20261205a"></script><!-- 🆕2026-11-06 三輪(階段(a)前端):塊池/怪倍率共用核心;只定義全域 RoundCore、無副作用;接線全在 ROUNDS 開關(?rounds=1 / localStorage nb_rounds=1)後,預設關 -->
+  <script src="enemy-core.js?v=20261205a"></script><!-- 🆕2026-11-06 P2:敵人機制核心(遊戲與 sim 共用);只定義全域 EnemyCore、無副作用;接線全在 NEWMECH 開關(?newmech=1 / localStorage nb_newmech=1)後,預設關 -->
+  <script src="enemy-fx.js?v=20261205a"></script><!-- 🆕2026-11-24 敵技演出 EFX:開關解析＋定位純計算(只定義全域 EnemyFX、無副作用);火城(步 2)預設開、其他步預設關,?efx=0 全關＝舊演出(2026-11-27;規格 spec-enemy-skill-fx.md) -->
+  <script src="fx-art.js?v=20261205a"></script><!-- 🆕2026-11-24 我方招式能量圖換無邊框版:貼圖 key→檔名對照表(全域 FxArt);?fxart=old 整批退回舊檔,刪表上一列=單張退回 -->
+  <script src="data-stages.js?v=20261205a"></script>
   <script>
     /* ===== 純邏輯(N/EL/SHAPES/CONFIG/computeClears/種子亂數 等戰鬥核心已抽到 battle-core.js,瀏覽器當共用全域)===== */
     const KEYS = ['fire', 'wind', 'thunder', 'earth', 'water'];
@@ -121,9 +121,9 @@
     }
     const NEWMECH = (() => { try { if (typeof EnemyCore === 'undefined') return false; if (ENC) return true; const m = /[?&]newmech=([^&#]*)/.exec(location.search); if (m) return m[1] === '1'; return localStorage.getItem('nb_newmech') === '1'; } catch (e) { return false; } })();
     const JEWEL_CORE_EL_ART_READY = true;   // 🆕2026-11-09 寶玉核心格五屬各一張美術(art/ui/jewel_core_<el>.webp,需求見 docs/art-request-jewel-core.md)到貨後改 true;false=只載灰階 jewel_core.webp 依屬性 tint
-    // 2026-11-23 水城「孤身暴怒與魔王當場復活」網址開關(2026-12-04 大毛定:改預設開)。不帶參數＝開;?lonely=0＝關(＝改預設開以前、不帶參數時的舊行為);?solo=1=開場就單獨的補師也發狂(預設關,lonely=0 時無作用)。核心 TUNING 預設值不改(模擬器照用 1)
-    try { if (typeof EnemyCore !== 'undefined' && EnemyCore.TUNING) { EnemyCore.TUNING.HEAL_LONELY = /[?&]lonely=0(&|#|$)/.test(location.search) ? 0 : 1; EnemyCore.TUNING.LONELY_SOLO = /[?&]solo=1(&|#|$)/.test(location.search) ? 1 : 0; } } catch (e) { }
-    const SK2 = /[?&]sk2=1(&|$)/.test(location.search);
+    // 2026-11-23 水城「孤身暴怒與魔王當場復活」網址開關(2026-12-04 大毛定:改預設開)。不帶參數＝開;?lonely=0＝關(＝改預設開以前、不帶參數時的舊行為);?solo=開場就單獨的補師也發狂(2026-12-05 大毛「全部都開」:改預設開;?solo=0＝關＝改前預設;lonely=0 時無作用)。核心 TUNING 預設值不改(模擬器照用 1)
+    try { if (typeof EnemyCore !== 'undefined' && EnemyCore.TUNING) { EnemyCore.TUNING.HEAL_LONELY = /[?&]lonely=0(&|#|$)/.test(location.search) ? 0 : 1; EnemyCore.TUNING.LONELY_SOLO = /[?&]solo=0(&|#|$)/.test(location.search) ? 0 : 1; } } catch (e) { }
+    const SK2 = !/[?&]sk2=0(&|#|$)/.test(location.search);   // 土城/風城骷髏(2026-12-05 大毛「全部都開」:改預設開;?sk2=0＝關＝改前預設)。敵技演出 efx 3/6 開著時由新倒數圖示接手(_ecRockBadge/_ecWindBadge 成功就不走 SK2 沙漏)
     const EC_SCRATCH_HP = 1e12;   // 核心的玩家血量只當 scratch(遊戲自己的 playerHP/護甲/迴避/黑熊/鮭魚才是真相),避免核心內部 damagePlayer 自己死/自己擋/自己復活
     const EC_BOSS_STAR = { baby: 1, beginner: 2, normal: 3, advanced: 4, super: 4, hell: 4 };   // 【預設】現行 spawnStage 資料沒有 star 欄位(tier 是美術階、魔王 tier 0/2/3 不一致)→ 魔王星階照遭遇表 ENCOUNTER_DEFAULT 的 bossSlot(入門1★…上級↑4★);非魔王哥布林 star=tier(1~3)
     function applyEnemyTuning(obj) {   // 🆕數值表覆寫入口:吃 {tuning:{SKULL_K:..}} 或直接 {SKULL_K:..};只覆寫 EnemyCore.TUNING 已有的鍵;表不存在/格式不對=無事
@@ -137,6 +137,9 @@
     // 2026-11-18 起預設開:URL ?rounds=0 強制關(其他值=開)→ localStorage nb_rounds='0' 關 → 否則開。(舊說明:URL ?rounds=1(=0 強制關)→ localStorage nb_rounds='1' → 否則關。)關閉時:refill/怪數值/選關畫面/橫幅/結算標題/run/start body 全部同現行(不帶 round 欄位)。
     // 倍率表 ROUND_TUNING 預設 RoundCore.ROUND_DEFAULT;可被 window.NB_ROUND_TUNING 或 round-tuning.json(404 靜默)覆寫,壞格式一律回退預設。解鎖真相/票券/掉率=階段(b)後端,本版解鎖是本機暫用(m.roundCleared)。
     const ROUNDS = (() => { try { if (typeof RoundCore === 'undefined') return false; const m = /[?&]rounds=([^&#]*)/.exec(location.search); if (m) return m[1] !== '0'; let v = null; try { v = localStorage.getItem('nb_rounds'); } catch (e2) { } return v !== '0'; } catch (e) { return false; } })();   // 2026-11-18 大毛:改預設開(一般玩家也玩得到三輪;同 ENC 寫法);關閉=?rounds=0 或 localStorage nb_rounds='0';RoundCore 沒載到仍回 false;localStorage 被擋視同沒設定=開
+    // 🆕2026-12-04 等級成長曲線開關(交辦 docs/brief-level-growth-20261204.md)。2026-12-05 階段 B:大毛「等級新曲線對所有玩家開」→ 預設開;?grow2=0 退回舊曲線(存 sessionStorage nb_grow2,同分頁重整不掉)、?grow2=1 再開;
+    // 同一個開關同時控制 levelMul(卡片 LV21 起每 20 級 ×RoundCore.GROW_G)與 RoundCore.tuneEnemies 的敵人補償(opts.grow2);連擊榜開關兩邊都照送。RoundCore 沒載到=關(舊曲線)
+    const GROW2 = (() => { try { if (typeof RoundCore === 'undefined' || !RoundCore.levelMulGrow) return false; const m = /[?&]grow2=([^&#]*)/.exec(location.search); let v = null; if (m) { v = m[1] === '0' ? '0' : '1'; try { sessionStorage.setItem('nb_grow2', v); } catch (e2) { } } else { try { v = sessionStorage.getItem('nb_grow2'); } catch (e2) { } } return v !== '0'; } catch (e) { return false; } })();
     let ROUND_TUNING = (typeof RoundCore !== 'undefined') ? RoundCore.ROUND_DEFAULT : null;
     if (ROUNDS) { try { if (window.NB_ROUND_TUNING) ROUND_TUNING = RoundCore.mergeTuning(RoundCore.ROUND_DEFAULT, window.NB_ROUND_TUNING); fetch('round-tuning.json?v=' + (window.NB_ASSET_V || ''), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j) ROUND_TUNING = RoundCore.mergeTuning(RoundCore.ROUND_DEFAULT, j); }).catch(() => { }); } catch (e) { ROUND_TUNING = RoundCore.ROUND_DEFAULT; } }   // TODO(階段(b)):倍率表改由後端/後台下發;戰鬥開場在 init 快照 this._roundTune,中途 fetch 回來不影響進行中的戰鬥
     const ROUND_CITIES = ['fire', 'wind', 'thunder', 'earth', 'water'];   // 三輪只套五屬城(序章/塔/每日/教學/課程/實驗室不套)
@@ -2721,7 +2724,9 @@
     function getCardExp(id) { const c = loadSave().cardLv[id]; return c ? c.exp : 0; }
     // 三圍成長曲線分段(spec-progression-economy.md §2,2026-08-16):LV1-20 沿用 +5%/級(現況不變,零震撼);
     // LV21 以上 +1.5%/級(深度養成,3★滿級約 +31%,不是翻倍)。LV20 兩段公式交界值相同(1.95),連續不跳動。
-    function levelMul(lv) { return lv <= 20 ? (1 + (lv - 1) * 0.05) : (1.95 + (lv - 20) * 0.015); }
+    // 🆕2026-12-04 GROW2 開(2026-12-05 起預設開)時 LV21 起改「每 20 級 ×1.5」=RoundCore.levelMulGrow(1.95×G^((lv−20)/20),G 只在 round-core.js 一份);LV1~20 不變;?grow2=0 =上面舊公式逐值不變。
+    // ⚠️本函式必須維持單一 return 表達式、中間不能有分號(003_plan/test-sim-drift.cjs 用 regex 抽來跟模擬器逐級比對;守衛注入 RoundCore,沒給 GROW2=預設新曲線,GROW2=false=舊公式)
+    function levelMul(lv) { return lv <= 20 ? (1 + (lv - 1) * 0.05) : (typeof GROW2 !== 'undefined' && !GROW2) ? (1.95 + (lv - 20) * 0.015) : RoundCore.levelMulGrow(lv); }
     function _statMul(id, ovLv, ovEvo) { return EVO_MULT[getCardEvo(id, ovEvo)] * levelMul(getCardLv(id, ovLv)); }   // 進化×等級 共用成長倍率;ovLv/ovEvo 傳入=個體制
     function cardAtk(id, ovLv, ovEvo) { const base = (ROSTER.find(c => c.id === id) || {}).atk || 0; return Math.round(base * _statMul(id, ovLv, ovEvo)); }
     function cardHp(id, ovLv, ovEvo) { const base = (ROSTER.find(c => c.id === id) || {}).hp || 0; return Math.round(base * _statMul(id, ovLv, ovEvo)); }
@@ -5802,7 +5807,7 @@
         const _bonusHere = this._bonusStagePos && this.stage === this._bonusStagePos;   // 🆕2026-08-02 bonus 關(插在 S2 之後):自建陣容,不吃 spawnStage
         const _spawnSi = (this._bonusStagePos && this.stage > this._bonusStagePos) ? this.stage - 2 : this.stage - 1;   // bonus 槽會讓後面各關的 stagesEff index 多 1→真正 spawnStage(無 bonus 概念)要扣回來,才對得到真正 S3 的資料
         this.enemies = this.f2lab ? this._f5LabEnemies() : this.enemyLab ? this.labBossEnemies() : (this.tut ? this.tutEnemies() : this.lesson ? this.lessonEnemies() : _bonusHere ? this.spawnBonusEnemies() : this._encOn ? this._encEnemies(_spawnSi, true) : spawnStage(this.dungeonId, this.diff.key, _spawnSi, this.moneyDay));   // 敵技實驗室=魔王陣型(王中+2小兵);headless 生敵 → data-stages.spawnStage(場景與 sim 共用同一份 model 數學);教學=固定 3 火敵;練習課程=固定單敵;bonus=前後方塊怪夾中間金屬/金錢獎勵怪
-        if (this.round && !_bonusHere) RoundCore.tuneEnemies(this.enemies, this._roundTune, this.round, { dk: (this.diff && this.diff.key) || 'normal', stage: _spawnSi + 1 });   // 🆕三輪怪倍率:順序=spawnStage → tuneEnemies → _ecInitEnemies;第二輪恆等不動物件;金屬/金錢/寶玉與 bonus 關不乘
+        if (this.round && !_bonusHere) RoundCore.tuneEnemies(this.enemies, this._roundTune, this.round, { dk: (this.diff && this.diff.key) || 'normal', stage: _spawnSi + 1, grow2: GROW2 });   // 🆕三輪怪倍率:順序=spawnStage → tuneEnemies → _ecInitEnemies;第二輪恆等不動物件;金屬/金錢/寶玉與 bonus 關不乘
         this._soloBoss = this.enemies.length === 1 && !!(this.enemies[0] && this.enemies[0].boss);   // 🐲 單魔王關(全關只有一隻魔王,如上級)→ fitEnemySprite 用獨立比例/位置/影子;生成時鎖定,雜兵死光/變身也不誤判
         if (this._nm) this._ecJewelSweepStale();   // 🆕2026-11-09 寶玉怪:換關/重生先清上一批殘留核心格(物件已失聯)
         this._ecInitEnemies(); this._ecRareInit();   // 🆕P2:新機制開關開啟時,火城哥布林(旗標判斷)交給 EnemyCore 初始化(抽首個 CD/骷髏);關閉=立刻 return,零影響。放在下面隊長延遲之前→延遲疊加在核心抽的 CD 上
@@ -12888,10 +12893,10 @@
       _grantRun() {
         if (this._runGranted) return; this._runGranted = true;   // 🏆全清結算:整趟累積的 EXP 一次入帳(只有全清才呼叫→中途放棄/戰敗自然全沒收);🔐 卡片掉落/寶玉/金幣改由伺服器 run/complete 回應決定(見下),不再前端算
         // 🔐 等級/經驗改伺服器權威:通關 exp/升級/上限+補滿由 run/complete 決定,前端不再本地 addRewards 遞增(擋竄改);升級慶祝改由回應 leveledUp 觸發(見 _sendRunComplete().then)。金幣/掉卡入帳同樣走伺服器,displayed runCoins/runExp 照舊只是本場顯示。
-        const _stk = !!this._stkOn; if (_stk) { this._stkSettle(); this._stkLock = true; }   // 🆕2026-11-20 連擊輸出排行榜 第4期:有榜的關卡(_stkOn)才回報 bestStreakDmg/bestStreakCombo/hands;送出當下定案並鎖住,結算面板顯示同一組數字
+        const _stk = !!this._stkOn; if (_stk) { this._stkSettle(); this._stkLock = true; } const _stkSend = _stk;   // 🆕2026-12-04 試玩期(grow2 預設關)開關開著不送榜;2026-12-05 grow2 改預設開 → 兩邊都照送(?grow2=0 舊曲線數字較低,不會超過後端新上限)   // 🆕2026-11-20 連擊輸出排行榜 第4期:有榜的關卡(_stkOn)才回報 bestStreakDmg/bestStreakCombo/hands;送出當下定案並鎖住,結算面板顯示同一組數字
         const _isDaily = !!(this.dungeon && this.dungeon.daily);   // 🆕2026-08-17 每日修煉:bonusKilled 欄位對 daily 分支語意不同(金屬怪擊殺清單,見 run/complete.ts daily 分支),要送 _dailyKilled 而非 _bonusKilled;另外多帶 comboCount(T3 任務進度)
         if (_isDaily) _dailyStateDirty = true;   // 🆕全清一層每日關→標記狀態已變,回地圖時 bDungeon 重抓 daily/state 更新初始島徽章(三關全清即消失)
-        const item = { dungeonId: this.dungeon.id, diff: (this.diff && this.diff.key) || 'normal', runId: this.serverRunId || ('r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)), name: getMeta().name, bonusKilled: (_isDaily ? this._dailyKilled : this._bonusKilled) || [], comboCount: _isDaily ? (this._dailyComboHits || 0) : undefined, round: this.round || undefined, encKilled: (this._encSrv && this._encKilled) ? this._encKilled.map(a => a.slice()) : undefined, bestStreakDmg: _stk ? Math.max(0, Math.round(this._stkBest || 0)) : undefined, bestStreakCombo: _stk ? Math.max(0, this._stkBestCombo | 0) : undefined, hands: _stk ? Math.max(0, this._runHands | 0) : undefined };   /* 🆕2026-11-20 連擊榜三欄位:非 _stkOn=undefined→JSON 略過不送;隨 item 進 pendingRuns,離線補送原樣帶著 */   /* 🆕三輪:round 帶進 pendingRuns(undefined 不寫入 JSON;舊佇列無欄位=第一輪) */   // name=記錄保持者名字→run/complete 破全服最速榜時一起存(排行顯示是誰)   // 🔐 優先用開戰領到的伺服器票券(含'.',run/complete 走時間閘+一次性);拿不到→本地 runId 走離線 fallback(限流);🆕2026-08-02 bonusKilled=本場實際打死的獎勵怪卡id陣列,伺服器取「這個∩票券簽的」發獎勵
+        const item = { dungeonId: this.dungeon.id, diff: (this.diff && this.diff.key) || 'normal', runId: this.serverRunId || ('r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)), name: getMeta().name, bonusKilled: (_isDaily ? this._dailyKilled : this._bonusKilled) || [], comboCount: _isDaily ? (this._dailyComboHits || 0) : undefined, round: this.round || undefined, encKilled: (this._encSrv && this._encKilled) ? this._encKilled.map(a => a.slice()) : undefined, bestStreakDmg: _stkSend ? Math.max(0, Math.round(this._stkBest || 0)) : undefined, bestStreakCombo: _stkSend ? Math.max(0, this._stkBestCombo | 0) : undefined, hands: _stkSend ? Math.max(0, this._runHands | 0) : undefined };   /* 🆕2026-11-20 連擊榜三欄位:非 _stkOn=undefined→JSON 略過不送;隨 item 進 pendingRuns,離線補送原樣帶著 */   /* 🆕三輪:round 帶進 pendingRuns(undefined 不寫入 JSON;舊佇列無欄位=第一輪) */   // name=記錄保持者名字→run/complete 破全服最速榜時一起存(排行顯示是誰)   // 🔐 優先用開戰領到的伺服器票券(含'.',run/complete 走時間閘+一次性);拿不到→本地 runId 走離線 fallback(限流);🆕2026-08-02 bonusKilled=本場實際打死的獎勵怪卡id陣列,伺服器取「這個∩票券簽的」發獎勵
         this.runDrops = []; this._runDropsPending = true; this._runDropsMsg = ''; this._runDropsBagFull = false;   // showResult 顯示「連線後發放」暫態,直到下面拿到結果或確認離線
         mutSave(s => {
           const q = (s.pendingRuns = s.pendingRuns || []);
@@ -14461,7 +14466,7 @@
         if (open) {
           const hit = this.add.circle(0, Math.round(dh * 0.06), Math.min(dw, dh) * 0.4, 0xffffff, 0.001).setInteractive(); cont.add(hit); tapBind(this, hit, () => this.enterDungeon(is.id));   // 中央近隱形點擊區(縮小,減少島互相蓋到)
           this.tweens.add({ targets: cont, y: sy - 6, duration: 1800 + Math.floor(Math.random() * 800), yoyo: true, repeat: -1, ease: 'Sine.inOut' });   // 上下微浮
-          const _guideIsle = (is.id === 'prologue' && !cl) || (is.id === 'fire' && isDungeonCleared('prologue') && !ELEM_DUNGEONS.some(e => isDungeonCleared(e)));   // 指路徽章:序章未破→掛序章島;序章破了但還沒破任何五屬城→交棒掛火城(破第一座即消失)
+          const _guideIsle = (is.id === 'prologue' && !cl);   // 指路徽章:序章未破→掛序章島。(2026-12-04 大毛拍板拿掉「序章破了但還沒破任何五屬城→交棒掛火城」那段;「五城開放!」彈窗不動)
           const _dailyBadge = (is.id === 'prologue' && cl && this._dailyTaskAvail);   // 🆕每日修煉有未通關層→初始島掛驚嘆號吸引點擊(序章破了指路徽章已消失,正好空出來)
           if (_guideIsle || _dailyBadge) {   // 🗨️ 島右上浮「對話框驚嘆號」:指路(下一步打哪)或每日修煉可打
             const bub = this.add.container(dw * 0.30, -dh * 0.30);

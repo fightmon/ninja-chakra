@@ -205,7 +205,36 @@
     });
     return enemies;
   }
-  function tuneEnemies(enemies, tune, round, opts) {   // 就地修改並回傳;hp×=round.hp、atk×=round.atk;starTable[s].atk 同乘、.max 不乘;標 _tuned 防重複套用
+  // 2026-12-04 等級成長曲線(spec-level-growth.md;交辦 brief-level-growth-20261204.md):試玩開關 ?grow2=1(index.html GROW2)開時,
+  // 卡片 LV21 起改「每 20 級 ×GROW_G」:L(lv)=1.95×GROW_G^((lv−20)/20);LV1~20 不變。GROW_G 全遊戲只有這一份(index.html levelMul 也讀這裡)。
+  // 敵人同步補償 comp=新L(建議等級)/舊L(建議等級),建議等級=LEVELS[難度][輪−1];LV≤20 的格 comp=1(不動)。
+  const GROW_G = 1.5;
+  function levelMulOld(lv) { return lv <= 20 ? (1 + (lv - 1) * 0.05) : (1.95 + (lv - 20) * 0.015); }   // 鏡射 index.html levelMul 的舊分支(開關關=現行)
+  function levelMulGrow(lv) { return lv <= 20 ? (1 + (lv - 1) * 0.05) : 1.95 * Math.pow(GROW_G, (lv - 20) / 20); }
+  function growComp(dk, round) { const row = LEVELS[dk], lv = row && +row[round - 1]; if (!(lv > 20)) return 1; return levelMulGrow(lv) / levelMulOld(lv); }
+  function applyGrowComp(enemies, dk, round) {   // 就地乘 hp/max/atk/starTable[*].atk;標 _gc 防重複;金屬/金錢怪不乘;寶玉怪只乘攻(同 tuneEnemies 判斷)
+    const c = growComp(dk, round);
+    if (c === 1 || !enemies) return enemies;
+    enemies.forEach(e => {
+      if (!e || e._gc) return;
+      const jw = _isJewelAtk(e);
+      if (_isRare(e) && !jw) return;
+      const hpToo = !jw;   // 寶玉怪只乘攻
+      if (hpToo) {   // ⚠️不可併進 e._pm:enemy-core 重擊 K 是「相對 e.atk 再除 _pm」,comp 留在 e.atk 裡重擊才會跟著放大
+        e.max = Math.max(1, Math.round(e.max * c));
+        e.hp = Math.max(1, Math.round(e.hp * c));
+      }
+      e.atk = Math.max(1, Math.round(e.atk * c));
+      if (e.starTable && typeof e.starTable === 'object') Object.keys(e.starTable).forEach(s => { const r = e.starTable[s]; if (r && r.atk != null) r.atk = Math.max(1, Math.round(r.atk * c)); });
+      e._gc = c;
+    });
+    return enemies;
+  }
+  function tuneEnemies(enemies, tune, round, opts) {   // 對外入口:輪倍率層(_tuneRound,原 tuneEnemies 本體一字不改)→ opts.grow2 時再乘等級成長補償(接在最後);opts.grow2 未傳/假=完全不動(開關關=與現行逐值相同)
+    const out = _tuneRound(enemies, tune, round, opts);
+    return (opts && opts.grow2 && enemies && tune && tune[round]) ? applyGrowComp(out, opts.dk, round) : out;
+  }
+  function _tuneRound(enemies, tune, round, opts) {   // 就地修改並回傳;hp×=round.hp、atk×=round.atk;starTable[s].atk 同乘、.max 不乘;標 _tuned 防重複套用
     const t = tune && tune[round];
     if (!enemies || !t) return enemies;
     const mh = +t.hp, ma = +t.atk;
@@ -241,7 +270,7 @@
     return out;
   }
 
-  const RoundCore = { ROUND_DEFAULT, LEVELS, BOARD_MODES, EASY_TIERS, EASY_RESCUE_BY_DIFF, easyRescue, GUARANTEE_BY, guaranteeOn, easyTier, boardOcc, boardPool, pickBoardShape, EASY_GUARANTEE, dealTray, traySolvable, DEAL_STATS, tuneEnemies, mergeTuning, _isRare, _isJewelAtk, MINION_HP_MUL_BY_STAGE, minionHpMul, applyMinionHp, PLAIN_ATK_MUL_BY_DIFF, plainAtkMul, applyPlainAtk };
+  const RoundCore = { ROUND_DEFAULT, LEVELS, BOARD_MODES, EASY_TIERS, EASY_RESCUE_BY_DIFF, easyRescue, GUARANTEE_BY, guaranteeOn, easyTier, boardOcc, boardPool, pickBoardShape, EASY_GUARANTEE, dealTray, traySolvable, DEAL_STATS, tuneEnemies, mergeTuning, _isRare, _isJewelAtk, MINION_HP_MUL_BY_STAGE, minionHpMul, applyMinionHp, PLAIN_ATK_MUL_BY_DIFF, plainAtkMul, applyPlainAtk, GROW_G, levelMulOld, levelMulGrow, growComp, applyGrowComp };
   root.RoundCore = RoundCore;
   if (typeof module !== 'undefined' && module.exports) module.exports = RoundCore;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
