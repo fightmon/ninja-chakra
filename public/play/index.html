@@ -81,16 +81,16 @@
 
 <body>
   <div id="game"></div>
-  <!-- 2026-11-19 快取版本號(大毛拍板):自家 js 一律帶 ?v=;js 線上 max-age=4 小時且 Cloudflare 邊緣快取,換查詢字串才會拿新檔。【上線時:只要任何程式檔有變,把本檔所有「v=20261205c」與下一行 NB_ASSET_V 一起換新】格式 YYYYMMDD+英文小寫序號(同日第二次上線 b、c…);phaser.min.js 等第三方檔不加 -->
-  <script>window.NB_ASSET_V = '20261205c';</script>
-  <script src="i18n.js?v=20261205c"></script><!-- 多語(tr()/getLang/setLang):中文原文=key,查無回原文;要在所有遊戲腳本之前載 -->
-<script src="battle-core.js?v=20261205c"></script>
-<script src="battle-vfx.js?v=20261205c"></script>
-  <script src="round-core.js?v=20261205c"></script><!-- 🆕2026-11-06 三輪(階段(a)前端):塊池/怪倍率共用核心;只定義全域 RoundCore、無副作用;接線全在 ROUNDS 開關(?rounds=1 / localStorage nb_rounds=1)後,預設關 -->
-  <script src="enemy-core.js?v=20261205c"></script><!-- 🆕2026-11-06 P2:敵人機制核心(遊戲與 sim 共用);只定義全域 EnemyCore、無副作用;接線全在 NEWMECH 開關(?newmech=1 / localStorage nb_newmech=1)後,預設關 -->
-  <script src="enemy-fx.js?v=20261205c"></script><!-- 🆕2026-11-24 敵技演出 EFX:開關解析＋定位純計算(只定義全域 EnemyFX、無副作用);火城(步 2)預設開、其他步預設關,?efx=0 全關＝舊演出(2026-11-27;規格 spec-enemy-skill-fx.md) -->
-  <script src="fx-art.js?v=20261205c"></script><!-- 🆕2026-11-24 我方招式能量圖換無邊框版:貼圖 key→檔名對照表(全域 FxArt);?fxart=old 整批退回舊檔,刪表上一列=單張退回 -->
-  <script src="data-stages.js?v=20261205c"></script>
+  <!-- 2026-11-19 快取版本號(大毛拍板):自家 js 一律帶 ?v=;js 線上 max-age=4 小時且 Cloudflare 邊緣快取,換查詢字串才會拿新檔。【上線時:只要任何程式檔有變,把本檔所有「v=20261205d」與下一行 NB_ASSET_V 一起換新】格式 YYYYMMDD+英文小寫序號(同日第二次上線 b、c…);phaser.min.js 等第三方檔不加 -->
+  <script>window.NB_ASSET_V = '20261205d';</script>
+  <script src="i18n.js?v=20261205d"></script><!-- 多語(tr()/getLang/setLang):中文原文=key,查無回原文;要在所有遊戲腳本之前載 -->
+<script src="battle-core.js?v=20261205d"></script>
+<script src="battle-vfx.js?v=20261205d"></script>
+  <script src="round-core.js?v=20261205d"></script><!-- 🆕2026-11-06 三輪(階段(a)前端):塊池/怪倍率共用核心;只定義全域 RoundCore、無副作用;接線全在 ROUNDS 開關(?rounds=1 / localStorage nb_rounds=1)後,預設關 -->
+  <script src="enemy-core.js?v=20261205d"></script><!-- 🆕2026-11-06 P2:敵人機制核心(遊戲與 sim 共用);只定義全域 EnemyCore、無副作用;接線全在 NEWMECH 開關(?newmech=1 / localStorage nb_newmech=1)後,預設關 -->
+  <script src="enemy-fx.js?v=20261205d"></script><!-- 🆕2026-11-24 敵技演出 EFX:開關解析＋定位純計算(只定義全域 EnemyFX、無副作用);火城(步 2)預設開、其他步預設關,?efx=0 全關＝舊演出(2026-11-27;規格 spec-enemy-skill-fx.md) -->
+  <script src="fx-art.js?v=20261205d"></script><!-- 🆕2026-11-24 我方招式能量圖換無邊框版:貼圖 key→檔名對照表(全域 FxArt);?fxart=old 整批退回舊檔,刪表上一列=單張退回 -->
+  <script src="data-stages.js?v=20261205d"></script>
   <script>
     /* ===== 純邏輯(N/EL/SHAPES/CONFIG/computeClears/種子亂數 等戰鬥核心已抽到 battle-core.js,瀏覽器當共用全域)===== */
     const KEYS = ['fire', 'wind', 'thunder', 'earth', 'water'];
@@ -1190,6 +1190,70 @@
     const EFX = (typeof EnemyFX !== 'undefined') ? EnemyFX.parseFlags(location.search, { enc: ENC, newmech: NEWMECH, feel2: FEEL2 }) : { s1: false, s2: false, s3: false, s4: false, s5: false, s6: false, s7: false, s8: false, s9: false };   // 🆕2026-11-24 敵技演出開關(enemy-fx.js):2026-11-27 起沒帶 ?efx= 時＝?efx=2(火城 s2＋地基 s1 開,其他步關);?efx=0 全關＝舊演出;?efx=1 全開、?efx=2,7 只開列出的步(自動帶 s1)、?efx_off=7 單步關;enc=0/新機制沒載/feel2=0 → 全關;不讀寫 ?lonely
     const LN_T = { IN: 220, POP: 520, ATK: 800, SPLASH: 440, GAP: 130, RISE: 460, HP: 320, PAD: 140 };   // 2026-11-23 水城孤身暴怒演出(ms):IN=擊倒後多久進入演出;POP=放大縮小;ATK=水球出手到砸中(=enemyAttack 的集氣 360+飛行 440);SPLASH=水花飛到小兵;GAP=逐隻錯開;RISE=站起來;HP=血條長出來;PAD=收尾。復活鎖輸入=ATK+SPLASH+GAP×(隻數−1)+RISE+HP+PAD(2 隻=2290)
     const FX_T = { LEAD: 220, LEAD_TUT: 460, STEP: 100, JIT: 120, CHG: 150, FLY: 240, LAND: 390, KILL: 260, BFX_GAP: 250, DISSOLVE: 80, SALMON: 220, FISH: 240, HEAL: 330, TUT_CRIT: 780, END_PAD: 300, WAVE: 700 };   // LEAD=首宮出手(教學/課程 LEAD_TUT);STEP+JIT=宮間隔+隨機;CHG/FLY=zoneStrike 集氣/飛行(LAND=兩者和=彈著);KILL=彈著後收尾(killEnemy);其餘見 resolve/endHand/stageClear 各用處
+    // ===== 受擊反應 v50(2026-12-05;樣品 002_art/006_特效demo/feel-lab 第 50 版「受擊反應」強度「中」;參數檔 params-v46/v47/v49/v50)=====
+    // 怪被子彈卡/無屬方塊打到:火水風無屬=縮小往畫面上方退+以腳底為軸順子彈方向歪;土=打樁壓扁;雷=一電一抽、天雷才焦黑砸下;染屬性色(相乘,不變白)。
+    // 全部只在「繪製前加、繪製後減」(_f2Pre/_f2Post),本體真正的 x/y/scale/angle/tint 一律不改寫 → 演完自然歸零、不跟其他補間互蓋。
+    // 預設開;網址 ?hit2=0 整包退回(含五隻站位後排 82、血條殘影時間、手繪收尾位置)。要 feel2 開才有(子彈卡路徑)。
+    const HIT2 = FX2.s2 && (() => { try { return !/[?&]hit2=0(&|#|$)/.test(location.search); } catch (e) { return true; } })();
+    const HR = {
+      tintRise: 40, tintMax: 0.9, calm: 90, lv: [null, { tint: 0.30, ms: 120 }, { tint: 0.48, ms: 200 }, { tint: 0.66, ms: 280 }], neu: 0xbfe6ff,
+      REC: { rise: 0.8, full: 0.30, dTop: 0.40, tTop: 28,
+        light: { d: 0.02, dCap: 0.10, jab: 0.06, dMax: 0.15, t: 1.5, tCap: 10, tJab: 5, tMax: 15, jabHold: 18, jabFall: 20, rest: 0.2, hold: 170, back: 220, over: 0.22 },
+        fin: { 2: { add: 0.05, min: 0.18, tAdd: 4, tMin: 14, hold: 60, back: 220, over: 0.25, rock: false }, 3: { add: 0.10, min: 0.30, tAdd: 6, tMin: 20, hold: 120, back: 290, over: 0.24, rock: true } },
+        water: { d: 0.004, t: 1, finD: 0.05, finT: 4 } },
+      PRESS: { in: 50, hold: 220, back: 220, over: 0.3, per: 0.031, light: 0.25, max: 0.55, wide: 0.6, fin: { 2: { add: 0.08, min: 0.22, hold: 60 }, 3: { add: 0.12, min: 0.40, hold: 100 } } },
+      VOLT: { lift: 6, tilt: 7, st: 0.08, wait: 85, stiffLift: 11, stiffSt: 0.11, idle: 260, release: 220, fall: 110, squash: 40, back: 220, sq: { 2: 0.12, 3: 0.20 }, sqMax: 0.3, to: 0x3a2e24, depth: 1, half: 0.6, burn: { 2: 150, 3: 450 }, end: { 2: 420, 3: 720 }, arcFade: 150, arcOut: 200 },
+      JOLT: [[1, 1, 1], [-1, -0.75, 0.4], [0.7, 0.7, 0.9], [-1.15, -0.6, 0.3]],
+      ARC: [[-0.27, -0.04, 78], [0.27, 0.09, 102], [-0.07, -0.29, 8], [0.11, 0.25, -16], [0.24, -0.20, 48], [-0.23, 0.21, -42], [0.01, 0.15, 4], [-0.28, -0.23, -52]], ARC_J: [1, -0.7, 0.9, -1, 0.6, -0.8],
+      LAG: { hold: 250, ms: 300 }, REF: 126   // REF=樣品單隻怪的大小(px):位移/離地量按怪實際顯示大小對 126 縮放
+    };
+    const hrSmooth = u => u * u * (3 - 2 * u);
+    const hrClamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    function hrSpring(v, o) { return v < 0.6 ? 1 - (1 + o) * hrSmooth(v / 0.6) : -o * (1 - hrSmooth((v - 0.6) / 0.4)); }   // 1→0→-o(回程 60% 處)→0:過頭一次再停
+    function hrRock(v) { return (1 - v) * (1 - v) * Math.cos(v * Math.PI * 2.5); }   // 不倒翁:歪向另一邊→小晃→站定
+    function hrRecVal(r) { const t = r.t;   // 後退:d=縮小量、th=歪的角度;null=演完
+      if (r.calm) { const u = t / r.back; if (u >= 1) return null; const k = 1 - hrSmooth(u); return { d: r.bd * k, th: r.bt * k }; }
+      const L = HR.REC.light, jab = u => u < L.jabHold ? 1 : u < L.jabHold + L.jabFall ? 1 - (1 - L.rest) * hrSmooth((u - L.jabHold) / L.jabFall) : L.rest;
+      if (t < r.hold) { const j = jab(t); return { d: r.bd + r.jd * j, th: r.bt + r.jt * j }; }
+      const v = (t - r.hold) / r.back; if (v >= 1) return null;
+      const j = jab(r.hold), d = r.bd + r.jd * j, th = r.bt + r.jt * j;
+      return { d: d * hrSpring(v, r.over), th: th * (r.rock ? hrRock(v) : hrSpring(v, 0.3)) }; }
+    function hrTnVal(n) { const t = n.t, R = HR.tintRise; return t < R ? n.a0 + (n.a1 - n.a0) * t / R : t < n.ms ? n.a1 * (1 - Math.pow((t - R) / Math.max(1, n.ms - R), 2)) : null; }
+    function hrPressVal(p) { const t = p.t;   // 土打樁:少掉的高度比例(回程會變高一下);null=演完
+      if (t < p.inMs) { const u = t / p.inMs; return p.f0 + (p.f1 - p.f0) * (1 - (1 - u) * (1 - u)); }
+      const v = (t - p.inMs - p.hold) / p.back; if (v <= 0) return p.f1; if (v >= 1) return null;
+      return p.f1 * (p.calm ? 1 - hrSmooth(v) : hrSpring(v, HR.PRESS.over)); }
+    const HR_V0 = { up: 0, st: 0, sq: 0, th: 0, a: 0, g: 1 };
+    function hrVoltVal(v) { const t = v.t, c = v.c, VT = HR.VOLT;   // 雷:up 離地 px(樣品尺寸)、st 拉長、sq 壓扁、th 歪、a 焦黑深度、g 電弧透明度;null=演完
+      if (v.mode === 'jolt') { const a = c.a * (1 - Math.min(1, t / 250)); return t < VT.wait ? { up: v.up, st: v.st, sq: 0, th: v.th, a, g: 1 } : { up: VT.stiffLift, st: VT.stiffSt, sq: 0, th: 0, a, g: 1 }; }
+      if (v.mode === 'drop') { if (t >= v.end) return null;
+        const f = Math.min(1, t / VT.fall), fall = 1 - f * f, w = (t - VT.fall - VT.squash) / VT.back;
+        const sq = t < VT.fall ? c.sq * fall : w < 0 ? v.sq * (t - VT.fall) / VT.squash : w < 1 ? v.sq * hrSpring(w, HR.PRESS.over) : 0;
+        const a = t < v.burn ? v.a : v.a * (1 - hrSmooth((t - v.burn) / (v.end - v.burn)));
+        return { up: c.up * fall, st: c.st * fall, sq, th: c.th * (1 - f), a, g: t < VT.arcFade ? 1 : Math.max(0, 1 - (t - VT.arcFade) / VT.arcOut) }; }
+      const u = t / v.back; if (u >= 1) return null; const k = 1 - hrSmooth(u);
+      return { up: c.up * k, st: c.st * k, sq: c.sq * k, th: c.th * k, a: c.a * k, g: c.g * k }; }
+    // ===== 無屬大光球 v52(2026-12-05;樣品 feel-lab 第 51、52 版,參數檔 params-v51/v52-無屬光球)=====
+    // 清到無屬宮:無屬方塊飛進血條回血後停在血條裡(不再各自飛去打怪);最後一塊進血條 wait 後在「血量末端」聚成光球→大弧線+粉紅流星尾線打過去→爆成小光球/粉紅愛心/兩圈光環。
+    // 全體(結算給 2 隻以上)每隻一顆、×0.78、由左到右差 70ms。HIT 在第一顆打中時一次加上全部無屬格數;每隻怪的無屬傷害照原算法(只改演出時刻,不改結算)。
+    // 有光球的那一手:卡片子彈在最後一顆打中後 150ms 才開始、大招最早 300ms 後(解鎖跟著變晚);沒有無屬宮的那一手完全不動。打死=撞飛(步 6 死法 neutralO)。
+    // 預設開;網址 ?orb2=0 整包退回(=受擊反應 v50 那版的無屬打法)。全部程式畫、不白閃(白心粉紅邊,只有球身附近亮)。
+    const ORB2 = FX2.s2 && (() => { try { return !/[?&]orb2=0(&|#|$)/.test(location.search); } catch (e) { return true; } })();
+    const ORB = { wait: 160, waitFull: 60, gather: 180, fly: 320, gap: 70, after: 150, ult: 300, size: [46, 66, 80], multi: 0.78, pink: 0xff6fb0, pale: 0xffbcdb, core: 0xfff0f7, swing: 130, swingNear: 70, tail: { n: 18, dt: 0.028, w: 0.78, out: 140 } };
+    function planOrb(fx, nOrb, full) {   // 在 planFx2/planFx5 排好的時間表上改無屬那段:光球打中時刻、卡片子彈與大招往後推。只動演出時刻
+      if (!fx || !fx.neu || !fx.neu.length) return fx;
+      const t0 = Math.max.apply(null, fx.neu.map(q => q.bar)) + (full ? ORB.waitFull : ORB.wait), hits = [];
+      for (let k = 0; k < Math.max(1, nOrb); k++) hits.push(t0 + ORB.gather + ORB.fly + k * ORB.gap);
+      const orbAt = hits[hits.length - 1]; fx.neu.forEach(q => { q.hit = orbAt; });
+      let L = orbAt, bulletEnd = -Infinity;
+      if (fx.cards.length) { const s0 = Math.min.apply(null, fx.cards.map(c => c.start)), d = Math.max(0, orbAt + ORB.after - s0);
+        fx.cards.forEach(c => { c.start += d; c.rel = c.rel.map(t => t + d); c.hit = c.hit.map(t => t + d); c.last += d; bulletEnd = Math.max(bulletEnd, c.last); L = Math.max(L, c.last); }); }
+      if (fx.ult && fx.ult.length) { const need = Math.max(fx.gatherEnd + FX_T5.CHARGE, bulletEnd + 60, orbAt + ORB.ult), du = Math.max(0, need - fx.ult[0].u0);
+        fx.ult.forEach(o => { o.u0 += du; L = Math.max(L, o.u0 + o.pl.last); }); }
+      fx.orb = { t0, hits, n: fx.neu.length, full: !!full };
+      fx.lastLand = L; fx.lastFire = L - FX_T.LAND; fx.lockAt = L; fx.killAt = L + FX_T.KILL; fx.endAt = fx.killAt;
+      return fx;
+    }
     /*PLANFX-BEGIN*/
     function planFx(n, opt, rnd) {   // 本手演出時間表(相對 resolve 當下,ms)。n=有清到的宮數;opt.slow=教學/課程;rnd=亂數(遊戲傳 Math.random;每宮呼叫一次,順序同舊寫法)。步 2 起換算法,欄位不變
       const lead = (opt && opt.slow) ? FX_T.LEAD_TUT : FX_T.LEAD, house = []; let lastFire = lead;
@@ -4564,6 +4628,7 @@
         });
       }
       _breathStop(e) {
+        if (e && e._hr) this._hrCalm(e);   // 受擊反應 v50:要接管敵圖的演出(敵攻俯衝、擊退、大招狀態…)都會先停呼吸 → 身上的反應 90ms 收掉(打死凍住的不動)
         if (e && e._breathTimer) { e._breathTimer.remove(false); e._breathTimer = null; }   // 🆕2026-11-11 待啟動/重試計時器一併清掉
         if (e && e._breathTw) {
           e._breathTw.stop(); e._breathTw = null;
@@ -5872,7 +5937,7 @@
         const _rszc = (FIVE || FOUR) ? Math.max(50, Math.min(96, Math.round((CARDS_Y - 81) * 0.58))) : THREE ? Math.max(50, Math.min(slot - 8, 108, Math.round((CARDS_Y - 81) * 0.78))) : Math.max(50, Math.min(slot - 8, 126, Math.round((CARDS_Y - 81) * 0.92)));
         const BW5 = W - 2 * BX0, fiveLay = FIVE ? [
           { x: BX0 + BW5 * 0.18, dy: Math.round(_rszc * 0.1875) }, { x: CX, dy: Math.round(_rszc * 0.1875) }, { x: BX0 + BW5 * 0.82, dy: Math.round(_rszc * 0.1875) },   // 前排左/中/右(較低);係數=原18/cap96→szc頂時=原值
-          { x: BX0 + BW5 * 0.34, dy: Math.round(_rszc * -0.3125) }, { x: BX0 + BW5 * 0.66, dy: Math.round(_rszc * -0.3125) },                      // 後排左/右(較高);係數=原-30/cap96
+          { x: BX0 + BW5 * 0.34, dy: Math.round(_rszc * -0.3125), mul: HIT2 ? 0.85 : 0 }, { x: BX0 + BW5 * 0.66, dy: Math.round(_rszc * -0.3125), mul: HIT2 ? 0.85 : 0 },   // 後排左/右(較高);係數=原-30/cap96。受擊反應 v50(params-v50 第 3 節):後排畫 85%(96→82),中心不變、影子/血條跟著;前排往後退才有地方退。?hit2=0 退回同大
         ] : null;
         const BW3 = W - 2 * BX0, threeLay = THREE ? [
           { x: BX0 + BW3 * 0.20, dy: Math.round(_rszc * 0.148) },   // 0 左·前;係數=原16/cap108→szc頂時=原值
@@ -6749,7 +6814,7 @@
         this.tweens.add({ targets: ck, alpha: 0, scale: 1.08, delay: 1000, duration: 400, ease: 'Quad.in', onComplete: () => ck.destroy() });
       }
       _stunVis(e) {
-        if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子
+        if (e && e._hr) this._hrCalm(e); if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子(受擊反應:別的演出接手,反應 90ms 收掉)
         if (!e || e._stunned || e.dead || !e.sprite || !e.sprite.active) return; e._stunned = true; const sp = e.sprite, R = Math.max(30, (e.cardW || 70) * 0.55);
         sp.setTint(STUN_TINT).setAlpha(1);
         if (e.bob) { e.bob.stop(); e.bob = null; } this._breathStop(e); sp.setY(e.restY != null ? e.restY : sp.y);   // 定身:停待機跳/呼吸、回定位(解除時 refreshBob 還原)
@@ -6790,7 +6855,7 @@
         (this.enemies || []).forEach((e, k) => { if (e && e._stunned) this._stunUnvis(e, fx, k); });
       }
       _stunUnvis(e, fx, k) {
-        if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子
+        if (e && e._hr) this._hrCalm(e); if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子(受擊反應:別的演出接手,反應 90ms 收掉)
         e._stunned = false;
         if (e._stunBadge) { const b = e._stunBadge; e._stunBadge = null; try { if (fx && b.active) this.tweens.add({ targets: b, scale: 1.9, alpha: 0, duration: 280, ease: 'Quad.out', onComplete: () => { try { b.destroy(); } catch (er) { } } }); else b.destroy(); } catch (er) { } }
         if (e._stunGlow) { const g = e._stunGlow; e._stunGlow = null; try { this.tweens.killTweensOf(g); g.destroy(); } catch (er) { } }
@@ -7336,7 +7401,7 @@
         this.time.delayedCall(dur || 340, () => { const ctrl = { x: (sx + tx) / 2, y: Math.min(sy, ty) - 90 }; this.labSnd && this.labSnd(['s_fire1', 's_fire2', 's_fire3'][Math.floor(Math.random() * 3)], 0.5); this.flyBall(sx, sy, tx, ty, color, ctrl, 440, onArrive); });
       }
       _eneLunge(e) {
-        if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子
+        if (e && e._hr) this._hrCalm(e); if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子(受擊反應:別的演出接手,反應 90ms 收掉)
         if (!e || !e.sprite) return; const sp = e.sprite, ry = (e.restY != null ? e.restY : sp.y), sc = e.baseScale || sp.scaleX || 1;   // 攻擊性技(中毒/麻痺/封鎖):蓄力→朝玩家俯衝→彈回(同敵攻擊)
         if (e.bob) { e.bob.stop(); e.bob = null; } if (e.knockTw) { e.knockTw.stop(); e.knockTw = null; } this._breathStop(e); this.tweens.killTweensOf(sp); sp.setY(ry); sp.setScale(sc);   // ★重置到基準比例:若正被擊退(縮小中)時施法/俯衝,killTweensOf 砍掉回位後,tween 必須從基準出發,否則 yoyo 會卡在縮小比例;呼吸也一併停(蓄力同樣動 scale,不停會打架)
         this.tweens.add({
@@ -7350,7 +7415,7 @@
         });
       }
       _eneCast(e) {
-        if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子
+        if (e && e._hr) this._hrCalm(e); if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子(受擊反應:別的演出接手,反應 90ms 收掉)
         if (!e || !e.sprite) return; const sp = e.sprite, ry = (e.restY != null ? e.restY : sp.y), sc = e.baseScale || sp.scaleX || 1;   // 輔助技(補師/自療/護盾):脹大上浮→落回(詠唱感,非俯衝)
         if (e.bob) { e.bob.stop(); e.bob = null; } if (e.knockTw) { e.knockTw.stop(); e.knockTw = null; } this._breathStop(e); this.tweens.killTweensOf(sp); sp.setY(ry); sp.setScale(sc);   // ★重置到基準比例:若正被擊退(縮小中)時施法/俯衝,killTweensOf 砍掉回位後,tween 必須從基準出發,否則 yoyo 會卡在縮小比例;呼吸也一併停
         this.tweens.add({ targets: sp, y: ry - 12, scaleX: sc * 1.12, scaleY: sc * 1.12, duration: 230, ease: 'Quad.out', yoyo: true, onComplete: () => { if (!e.dead) this.refreshBob(e); } });
@@ -9041,6 +9106,7 @@
       _f2Kick(e, f) { if (!e || (e._fxSt && e._fxSt.kind === 'death')) return; const o = e._f2o || (e._f2o = { jx: 0, jsq: 0, pbx: 0, pby: 0 }); f(o, this.time.now || 0); }
       _f2Update(dt) {
         if (this._f2GraphicsPending && (this._f2Trails.length || this._f2Bolts.length || this._f2Streams.length)) this._f2MakeGraphics();
+        if (HIT2) this._hrStep(dt);   // 受擊反應 v50:時鐘(吃 tweens.timeScale;終局特寫定格時停)
         const k = Math.max(0, dt || 16.67) / 16.67, now = this.time.now || 0;
         if (this._f2Live && this._f2Live.size) this._f2Live.forEach(o => { if (!o.scene) { this._f2Live.delete(o); return; } if (now - (o._f2born || 0) > 3500) this._f2Free(o); });   // 保險:子彈方塊正常最長約 2 秒,超過 3.5 秒還在就強制回收(防殘留在畫面上)
         (this.enemies || []).forEach(e => { const o = e._f2o; if (!o || o._ap) return; o.jx *= Math.pow(0.78, k); o.jsq *= Math.pow(0.72, k); o.pbx *= Math.pow(0.9, k); o.pby *= Math.pow(0.9, k); if (Math.abs(o.jx) < 0.05 && Math.abs(o.jsq) < 0.002 && Math.abs(o.pbx) < 0.05 && Math.abs(o.pby) < 0.05 && now > (o.zapUntil || 0) && now > (o.rotEnd || 0)) e._f2o = null; });
@@ -9057,8 +9123,120 @@
           if (now < (o.rotEnd || 0)) { const t = now - o.rotT0; ang = o.rotA * Math.sin(t / 36) * Math.exp(-t / 170); }
           const sy = 1 - Math.max(-0.3, Math.min(0.3, o.jsq)), sx = 1 + (1 - sy) * 0.5; dy += (sp.displayHeight || 0) * (1 - (sp.originY != null ? sp.originY : 0.5)) * (1 - sy);   // 壓扁時腳底不動
           sp.x += dx; sp.y += dy; sp.angle += ang; sp.scaleX *= sx; sp.scaleY *= sy; o._ap = [dx, dy, ang, sx, sy, sp]; });
+        if (HIT2) this._hrPre();   // 受擊反應 v50:同一層、繪製前加
       }
-      _f2Post() { (this.enemies || []).forEach(e => { const o = e._f2o; if (!o || !o._ap) return; const [dx, dy, ang, sx, sy, sp] = o._ap; o._ap = null; if (!sp.active) return; sp.x -= dx; sp.y -= dy; sp.angle -= ang; sp.scaleX /= sx; sp.scaleY /= sy; }); }
+      _f2Post() { if (HIT2) this._hrPost(); (this.enemies || []).forEach(e => { const o = e._f2o; if (!o || !o._ap) return; const [dx, dy, ang, sx, sy, sp] = o._ap; o._ap = null; if (!sp.active) return; sp.x -= dx; sp.y -= dy; sp.angle -= ang; sp.scaleX /= sx; sp.scaleY /= sy; }); }
+      // ── 受擊反應 v50(HIT2;樣品 feel-lab 第 50 版 REC/PRESS/VOLT/tn,由 update() 一處套到怪身上 → 這裡改成 _hrStep 算量、_hrPre 繪製前加、_hrPost 繪製後減)──
+      // e._hr:rk 後退、tn 染色、press 土打樁、volt 雷、frz 打死那一下凍住的姿勢、put 這一幀要加的量、ap 已加上待減的量。沒有任何東西寫進本體真正的屬性。
+      _hrSize(e) { const sp = e && e.sprite; if (!sp) return 96; if (sp.type === 'Image' && e.baseScale) { const key = (sp.texture && sp.texture.key) || ''; return (key.indexOf('card_') === 0 ? fullArtBaseH(sp.width || 1, sp.height || 1) : (sp.height || 1)) * e.baseScale; } return e.cardW || 96; }   // 怪實際顯示大小(卡圖=3:2 基準框高,同 fitEnemySprite)
+      _hrGround(e) { return (e.shadow && e.shadow.scene) ? e.shadow.y : (e.cy != null ? e.cy : e.sprite.y) + (e.cardW || 96) * 0.42; }   // 腳的位置(影子在地面線上)
+      _hrRoom(e, h) {   // 樣品 backRoom:後面有人站(腳比自己高 8px 以上)→腳最多退到離後排腳 2px 前、不小於後排畫的大小
+        const D = this._hrSize(e), g = this._hrGround(e); h.D = D; h.z = D / HR.REF; h.dLim = 1; h.riseMax = Infinity;
+        const back = (this.enemies || []).filter(b => b && b !== e && !b.dead && b.sprite && b.sprite.active && b.sprite.visible && this._hrGround(b) < g - 8); if (!back.length) return;
+        h.riseMax = Math.max(0, g - Math.max.apply(null, back.map(b => this._hrGround(b))) - 2);
+        const big = Math.max.apply(null, back.map(b => this._hrSize(b))); h.dLim = Math.min(big < D ? 1 - big / D : 1, h.riseMax / (D * HR.REC.rise));
+      }
+      _hrLean(e, src, tx, o) { const ex = e.sprite.x, dx = src.x - ex; if (Math.abs(dx) > 24) return dx < 0 ? 1 : -1; if (o && o.dir) return o.dir; return (tx != null ? tx : ex) < ex ? 1 : -1; }   // 頭往哪倒(1=右):卡在左下→右倒;正下方看打在哪半邊,一串沿用同一邊
+      _hrOwn(v) { return HIT2 && !!v && !(v._blocked || (v._ecR && v._ecR.blocked)); }   // 這一發由受擊反應接手(被盾/守護整個擋下的照舊)
+      _hrBlk(v, snap) { const s = snap && snap.get(v); if (s) return !!((s.ecR && s.ecR.blocked) || (!s.ecR && s.blk)); return !this._hrOwn(v); }
+      _hrDead(v) { return v.hp <= 0 && !(v.dispHp > 0); }   // 打死的那一下:顯示血量已歸零、真 hp ≤0(_f2Part 之後判)
+      _hrDies(v, X) { return v._fatal ? v._fatal.b === X.c.b : v.hp <= 0; }   // 這張卡的手繪收尾會不會打死牠(打死照原本位置)
+      _hrHit(e, lv, src, el, tx, nt) {   // 一發 lv(1 輕/2 中/3 重)、屬性 el、src=出招卡位置、tx=打在哪;nt=不染色(無屬光球)
+        if (!HIT2 || !e || !e.sprite || !e.sprite.active || e.dead || e._fxSt) return;
+        const h = e._hr || (e._hr = { rk: null, tn: null, press: null, volt: null, frz: null, put: null, ap: null }); if (h.frz) return;
+        this._hrRoom(e, h);
+        if (el === 'thunder') { this._hrVolt(e, h, lv, this._hrLean(e, src, tx, h.volt)); return; }
+        const L = HR.lv[lv], o = h.tn, c = (o && hrTnVal(o)) || 0; if (!nt) h.tn ={ t: 0, a0: c, a1: Math.min(HR.tintMax, Math.max(L.tint, c)), ms: Math.max(L.ms, o ? o.ms - o.t : 0), col: (el === 'neutral' || !EL[el] || EL[el].color == null) ? HR.neu : EL[el].color };
+        if (el === 'earth') { this._hrPress(h, lv); return; }   // 土不後退:打樁
+        this._hrRec(h, lv, this._hrLean(e, src, tx, h.rk));
+      }
+      _hrRec(h, lv, dir) { const R = HR.REC, o = h.rk, c = (o && hrRecVal(o)) || { d: 0, th: 0 }, still = o && !o.calm && o.t < o.hold;
+        const pd = still ? o.bd : Math.max(0, c.d), pt = still ? o.bt : c.th;
+        if (lv < 2) { const L = R.light, bd = Math.max(pd, Math.min(L.dCap, pd + L.d)), bt = hrClamp(pt + dir * L.t, -L.tCap, L.tCap);
+          const jd = Math.max(0, Math.min(L.jab, L.dMax - bd)), jt = hrClamp(bt + dir * L.tJab, -L.tMax, L.tMax) - bt;
+          h.rk = { t: 0, dir, bd: Math.min(R.dTop, bd), bt, jd, jt, hold: L.hold, back: L.back, over: L.over, rock: false, calm: false }; return; }
+        const F = R.fin[lv], bd = Math.min(R.dTop, Math.max(pd + F.add, F.min)), bt = dir * Math.min(R.tTop, Math.max(pt * dir + F.tAdd, F.tMin));
+        h.rk = { t: 0, dir, bd, bt, jd: 0, jt: 0, hold: F.hold, back: F.back, over: F.over, rock: F.rock, calm: false }; }
+      _hrPress(h, lv) { const P = HR.PRESS, o = h.press, c = (o && hrPressVal(o)) || 0, base = (o && o.t < o.inMs + o.hold) ? Math.max(c, o.f1) : Math.max(0, c); let f1, hold;
+        if (lv < 2) { f1 = Math.max(base, Math.min(P.light, base + P.per)); hold = P.hold; } else { const L = P.fin[lv]; f1 = Math.min(P.max, Math.max(base + L.add, L.min)); hold = L.hold; }
+        h.press = { t: 0, inMs: P.in, f0: c, f1, hold, back: P.back, calm: false }; }
+      _hrVolt(e, h, lv, dir) { const VT = HR.VOLT, v = h.volt || (h.volt = { n: 0, mode: 'new', gfx: null }), c = (v.mode !== 'new' && hrVoltVal(v)) || HR_V0;
+        v.n = v.mode === 'drop' ? 1 : v.n + 1; v.c = c; v.t = 0; v.dir = v.dir || dir;
+        if (lv < 2) { const p = HR.JOLT[(v.n - 1) % HR.JOLT.length]; v.mode = 'jolt'; v.th = v.dir * p[0] * VT.tilt; v.st = p[1] * VT.st; v.up = p[2] * VT.lift; }
+        else { v.mode = 'drop'; v.sq = Math.min(VT.sqMax, VT.sq[lv]); v.a = VT.depth * (lv < 3 ? VT.half : 1); v.burn = VT.burn[lv]; v.end = VT.end[lv]; v.smoked = false; if (c.up < 1) v.t = VT.fall; }   // 天雷:立刻焦黑、砸下(沒懸空的直接壓扁)
+        this._hrArcs(e, h, v); }
+      _hrArcs(e, h, v) {   // 電弧:8 條固定折線繞身體外圈、避開臉;一電多一條;形狀固定不重畫(不閃);黃+淡黃芯(不用白)
+        const D = h.D || this._hrSize(e), g = v.gfx || (v.gfx = this.add.graphics().setVisible(false)); g.clear();
+        for (let i = 0; i < Math.min(v.n, HR.ARC.length); i++) { const a = HR.ARC[i], an = a[2] * Math.PI / 180, cx = Math.cos(an), cy = Math.sin(an), len = D * 0.3, pts = [];
+          for (let j = 0; j <= 5; j++) { const u = (j / 5 - 0.5) * len, w = (j && j < 5) ? (j % 2 ? 1 : -1) * Math.abs(HR.ARC_J[(i + j) % 6]) * D * 0.055 : 0; pts.push({ x: a[0] * D + cx * u - cy * w, y: a[1] * D + cy * u + cx * w }); }
+          g.lineStyle(3.6, 0xffd83a, 0.95); g.strokePoints(pts, false); g.lineStyle(1.4, 0xfff3a0, 1); g.strokePoints(pts, false); } }
+      _hrVoltStep(e, h, step) { const v = h.volt, VT = HR.VOLT; v.t += step;
+        if (v.mode === 'jolt' && v.t >= VT.idle) { const c = hrVoltVal(v); v.mode = 'release'; v.t -= VT.idle; v.c = c; v.back = VT.release; }
+        if (v.mode === 'drop' && !v.smoked && v.t >= VT.fall) { v.smoked = true; this._hrSmoke(e); }
+        const V = hrVoltVal(v); if (!V) { if (v.gfx) { try { v.gfx.destroy(); } catch (er) { } } h.volt = null; } return V; }
+      _hrSmoke(e) { const sp = e.sprite; if (!sp || !sp.active) return; const gy = this._hrGround(e);   // 天雷落地冒一縷煙(暗灰,不白)
+        [-1, 1].forEach(d => { const p = this._f2Dot(sp.x + d * 8, gy - 6, 0x5a5048, 5, DEPTH.enemy + 0.5); p.setAlpha(0.45); this.tweens.add({ targets: p, x: p.x + d * 9, y: p.y - 18, scale: 1.8, alpha: 0, duration: 420, onComplete: () => p.destroy() }); }); }
+      _hrWet(e, fin) { const h = e && e._hr, r = h && h.rk; if (!r || h.frz) return; const R = HR.REC, W = R.water;   // 水:水柱每一塊再推一點、水砲彈再推一截
+        r.bd = Math.min(fin ? R.dTop : Math.max(r.bd, R.light.dMax), r.bd + (fin ? W.finD : W.d)); r.bt = hrClamp(r.bt + r.dir * (fin ? W.finT : W.t), -R.tTop, R.tTop); }
+      _hrCalm(e) { const h = e && e._hr; if (!h || h.frz) return; const ms = HR.calm;   // 別的演出接手(大招、敵技、攻擊、擊退…):身上還沒演完的在 90ms 內收回、不過頭
+        if (h.press) { const f = hrPressVal(h.press) || 0; h.press = { t: 0, inMs: 0, f0: f, f1: f, hold: 0, back: ms, calm: true }; }
+        const v = h.volt; if (v) { v.c = hrVoltVal(v) || HR_V0; v.mode = 'release'; v.t = 0; v.back = ms; }
+        if (h.rk) { const c = hrRecVal(h.rk); h.rk = c ? { t: 0, dir: h.rk.dir, bd: c.d, bt: c.th, jd: 0, jt: 0, hold: 0, back: ms, calm: true } : null; } }
+      _hrKill(e, keepPress) { const h = e && e._hr; if (!h || h.frz) return; const p = h.put; if (!p) { this._hrDrop(e); return; }   // 打死那一下:不演新反應;縮小/歪/後退/離地/焦色留著接死法(不先彈回),壓扁只有土滿 9 格留
+        if (h.volt && h.volt.gfx) { try { h.volt.gfx.destroy(); } catch (er) { } }
+        h.rk = h.tn = h.press = h.volt = null; h.frzT = 0;
+        h.frz = { s: p.s, rth: p.rth, rise: p.rise, pfx: keepPress ? p.pfx : 1, pfy: keepPress ? p.pfy : 1, vfx: p.vfx, vfy: p.vfy, vth: p.vth, up: p.up, upK: p.upK, shd: p.shd, ch: p.ch, tc: null, g: 0 }; h.put = h.frz; }
+      _hrDrop(e) { const h = e && e._hr; if (!h) return; if (h.volt && h.volt.gfx) { try { h.volt.gfx.destroy(); } catch (er) { } } e._hr = null; }
+      _hrShot(X, k, last, vic, snap) {   // 子彈卡第 k 發命中(與結算同一刻,_f2Part 之後):輕=連射每一發、中=卡的最後一發、重=清滿 9 格手繪收尾那一發(X.hd)
+        const el = X.el, lv = last ? (X.hd ? 3 : 2) : 1, src = { x: X.cx, y: CARDS_Y - 26 }, one = !last && (el === 'water' || el === 'earth'), tg = one ? (X.tgs && X.tgs[k]) : null;
+        vic.forEach((v, vi) => { if (!v || !v.sprite || !v.sprite.active || v.dead) return;
+          if (this._hrDead(v)) { this._hrKill(v, el === 'earth' && lv === 3); return; }
+          if ((one && v !== tg) || this._hrBlk(v, snap)) return;   // 全體的水/土子彈:只有被那一發打到的怪有反應
+          this._hrHit(v, lv, src, el, v.sprite.x + ((k + vi) % 2 ? 7 : -7)); });
+        if (el === 'water') { const w = last ? (X.tgs && X.tgs[k]) : tg; if (w && w._hr && !w.dead && !this._hrDead(w) && !this._hrBlk(w, snap)) this._hrWet(w, last); }
+      }
+      _hrNeu(vic, bx, j, snap) { const src = { x: bx, y: PHP_Y };   // 無屬方塊:每一發都算輕
+        vic.forEach((v, vi) => { if (!v || !v.sprite || !v.sprite.active || v.dead) return; if (this._hrDead(v)) { this._hrKill(v, false); return; } if (this._hrBlk(v, snap)) return; this._hrHit(v, 1, src, 'neutral', v.sprite.x + ((j + vi) % 2 ? 7 : -7)); }); }
+      _hrStep(dt) {
+        const fz = !!(this._f8 && this._f8.frz0 != null), step = fz ? 0 : Math.max(0, dt || 0) * ((this.tweens && this.tweens.timeScale != null) ? this.tweens.timeScale : 1);
+        (this.enemies || []).forEach(e => { const h = e && e._hr; if (!h) return; const sp = e.sprite;
+          if (!sp || !sp.active) { this._hrDrop(e); return; }
+          if (h.frz) { h.frzT += step; if (!sp.visible || (!e.dead && e.hp > 0) || h.frzT > 6000) this._hrDrop(e); else h.put = h.frz; return; }   // 凍住的姿勢:死法演完(隱藏)/被救回/復活就收
+          if (e.dead || e._fxSt) { this._hrDrop(e); return; }   // 大招狀態(著火/泡水/電殘留)、龍捲風捲起、敵技、死亡:不套
+          let K = null, T = null, F = null, V = null;
+          if (h.rk) { h.rk.t += step; K = hrRecVal(h.rk); if (!K) h.rk = null; }
+          if (h.tn) { h.tn.t += step; T = hrTnVal(h.tn); if (T == null) h.tn = null; }
+          if (h.press) { h.press.t += step; F = hrPressVal(h.press); if (F == null) h.press = null; }
+          if (h.volt) V = this._hrVoltStep(e, h, step);
+          if (!K && F == null && !V && T == null) { this._hrDrop(e); return; }
+          const R = HR.REC, D = h.D || this._hrSize(e), z = h.z || D / HR.REF, dLim = h.dLim == null ? 1 : h.dLim, rM = h.riseMax == null ? Infinity : h.riseMax;
+          let s = 1, rth = 0, rise = 0, pfx = 1, pfy = 1, vfx = 1, vfy = 1, vth = 0, up = 0, upK = 0;
+          // 往後退＝往畫面上方縮:腳上移 d×大小×0.8;受後排限制時縮小與上移按比例壓低,讓滿 9 格最後一發剛好到上限
+          if (K) { s = 1 - Math.min(dLim, K.d * Math.min(1, dLim / R.full)); rth = K.th; rise = Math.min(rM, K.d * Math.min(D * R.rise, rM / R.full)); }
+          if (F != null) { pfx = 1 + F * HR.PRESS.wide; pfy = 1 - F; }
+          if (V) { vfx = (1 - 0.55 * V.st) * (1 + V.sq * HR.PRESS.wide); vfy = (1 + V.st) * (1 - V.sq); vth = V.th; up = V.up * z; upK = Math.min(1, V.up / HR.VOLT.stiffLift); }
+          h.put = { s, rth, rise, pfx, pfy, vfx, vfy, vth, up, upK, shd: !!(K || V), ch: (V && V.a > 0.004) ? lerpColor(0xffffff, HR.VOLT.to, V.a) : null, tc: (T != null && T > 0.004 && h.tn) ? lerpColor(0xffffff, h.tn.col, T) : null, g: V ? V.g : 0 };
+        });
+      }
+      _hrPre() {   // 繪製前:以腳底為軸縮放/旋轉、往上退、離地;染色只在本體沒有其他染色時上(讓路給封印/時間靜止/機制閃色)
+        (this.enemies || []).forEach(e => { const h = e && e._hr, p = h && h.put, sp = e && e.sprite; if (!p || !sp || !sp.active || !sp.visible || h.ap) return;
+          if (!h.frz && (e.dead || e._fxSt)) return;
+          const sx = p.s * p.pfx * p.vfx, sy = p.s * p.pfy * p.vfy, ang = p.rth + p.vth, rad = ang * Math.PI / 180;
+          const key = (sp.texture && sp.texture.key) || '', pad = (key.indexOf('card_') === 0 && ENEMY_FEET_PAD[key]) || 0;
+          const foot = (sp.displayHeight || 0) * ((1 - pad) - (sp.originY != null ? sp.originY : 0.5));   // 原點到腳底的距離(卡圖原點在 3:2 基準框中心)
+          const dx = foot * sy * Math.sin(rad), dy = foot - p.rise - foot * sy * Math.cos(rad) - p.up;
+          sp.x += dx; sp.y += dy; if (ang) sp.angle += ang; sp.scaleX *= sx; sp.scaleY *= sy;
+          let tint = false; const tc = p.ch != null ? p.ch : p.tc; if (tc != null && sp.type === 'Image' && !sp.isTinted) { sp.setTint(tc); tint = true; }
+          let sh = null, shy = 0, shf = 1; if (p.shd && e.shadow && e.shadow.scene && e.shadow.visible) { sh = e.shadow; shy = p.rise; shf = p.s * (1 - 0.18 * p.upK); sh.y -= shy; sh.scaleX *= shf; sh.scaleY *= shf; }   // 影子跟著腳往後、離地時縮小
+          h.ap = [dx, dy, ang, sx, sy, sp, tint, sh, shy, shf];
+          const g = h.volt && h.volt.gfx; if (g && g.scene) { const G = (this._f8G && this._f8G.exists(sp)) ? this._f8G : this.enemyG;
+            if (G && G.exists(sp)) { if (!G.exists(g)) G.add(g); const si = G.getIndex(sp), gi = G.getIndex(g); if (gi !== si + 1) G.moveTo(g, gi < si ? si : si + 1); }   // 緊貼在本體正上方(不蓋到站在前面的怪)
+            g.setVisible(true).setPosition(sp.x, sp.y).setAngle(ang).setScale(p.s * p.vfx * p.pfx, p.s * p.vfy * p.pfy).setAlpha(p.g); }
+        });
+      }
+      _hrPost() { (this.enemies || []).forEach(e => { const h = e && e._hr, a = h && h.ap; if (!a) return; h.ap = null; const [dx, dy, ang, sx, sy, sp, tint, sh, shy, shf] = a;
+        if (sh && sh.scene) { sh.y += shy; sh.scaleX /= shf; sh.scaleY /= shf; }
+        if (!sp.active) return; if (tint) sp.clearTint(); sp.x -= dx; sp.y -= dy; if (ang) sp.angle -= ang; sp.scaleX /= sx; sp.scaleY /= sy; }); }
       _f2Cube(col, x, y, s) {   // 子彈方塊(物件池)
         const P = this._f2Pool || (this._f2Pool = { cube: [], num: [] }), key = this._ensureBlockTex(col); let o = P.cube.pop();
         if (o && o.scene) o.setTexture(key).setPosition(x, y).setVisible(true).setActive(true).setAlpha(1).setAngle(0); else o = this.add.image(x, y, key);
@@ -9136,6 +9314,7 @@
         const fx = planFx2(blocks, big ? cards.filter(c => !big.has(c.slot)) : cards, { settle, n }, Math.random); fx.blockInfo = blocks; fx.n = n;
         if (big) { fx.bigSlots = big; planFx5(fx, L.groups, (U.victims || []).map(v => (v && v.sprite) ? v.sprite.x : CX)); }   // 同屬的卡一組只演一次;m≥PLUS=加強版
         if (FX2.s3) fx.hdOf = f2PickHd(fx.cards, L);   // 步 3 大招單體版手繪(規格 2.2、4.3):非全體且該屬同屬格數 ≥9 → 每屬一次、該屬最後一發;未滿 9 一律不播
+        if (ORB2 && fx.neu.length && !this.tut && !this.lesson) { const vs = (U && U.victims) || [], mo = !!(U && U.aoe && vs.length > 1); planOrb(fx, mo ? vs.length : 1, !(this.teamRcv > 0) || this.playerHP >= this.maxHP); fx.orb.multi = mo; }   // 無屬大光球:時間表改成光球先打(滿血=沒有回血那段,等 60)
         if (this.tut || this.lesson) { const nh = (data.hits || []).length, legacy = FX_T.LEAD_TUT + Math.max(0, nh - 1) * FX_T.STEP + FX_T.JIT / 2 + FX_T.LAND; fx.tutExt = Math.max(0, Math.round(fx.lastLand - legacy)); }   // 教學/課程的推進等待:多出來的演出時間補進去(腳本步驟不變)
         return fx;
       }
@@ -9182,7 +9361,7 @@
         let gi = fx.neu.length ? 1 : 0;
         fx.cards.forEach(c => {
           const i = hitIdx(c.b), el = c.el, col = (EL[el] && EL[el].color != null) ? EL[el].color : 0xffffff, lane = (gi++ % 2) * (crowd ? 22 : 28), st = new Map(), bigHit = (fx.n >= 18 && i === 0), card = this.teamCards[c.slot], cx = card ? card.rect.x : CX;
-          const X = { c, el, col, vic, multi, crowd, cx, byX, mid, cubes: c.idx.map(j => () => cubes[j]), lastBolt: -1e9, stream: null, hd: !!(FX2.s3 && c.hd) };
+          const X = { c, el, col, vic, multi, crowd, cx, byX, mid, cubes: c.idx.map(j => () => cubes[j]), lastBolt: -1e9, stream: null, hd: !!(FX2.s3 && c.hd), tgs: {} };   // tgs:水/土第 k 發打中哪隻(受擊反應用)
           this.time.delayedCall(c.start, () => {
             if (!alive()) return; this._f2CardHop(c.slot, c.m * c.iv); this.labSnd(['s_fire1', 's_fire2', 's_fire3'][Math.floor(Math.random() * 3)], 0.55);
             for (let k = sq.length - 1; k >= 0; k--) if (sq[k][1] === el) { const [t] = sq.splice(k, 1)[0]; if (this._f2Pend) delete this._f2Pend[t]; this.renderStored(); this._storeGenFX(t, el, 58); }
@@ -9191,25 +9370,104 @@
           for (let k = 0; k < c.m; k++) {
             const last = k === c.m - 1;
             this.time.delayedCall(c.rel[k], () => { if (alive()) this._f2Shot(X, k, last, c.hit[k] - c.rel[k], tier); });
-            this.time.delayedCall(c.hit[k], () => { if (!alive()) return; this._f2HitTick(false, C._H); this._f2Part(i, k, c.m, vic, last, el, bigHit, dmgOf, st, lane, crowd, multi, C._snap, false, bigHit || X.hd); });
+            this.time.delayedCall(c.hit[k], () => { if (!alive()) return; this._f2HitTick(false, C._H); this._f2Part(i, k, c.m, vic, last, el, bigHit, dmgOf, st, lane, crowd, multi, C._snap, false, bigHit || X.hd); if (HIT2) this._hrShot(X, k, last, vic, C._snap); });   // 受擊反應 v50:與結算同一刻
           }
         });
         if (fx.ult && fx.ult.length) this._f5Run(fx, C, chg, tier, alive, hitIdx, dmgOf, vic, multi, crowd, gi);   // 步 5:大招壓軸(子彈卡先打)
         this.time.delayedCall(fx.gatherEnd + FX_T2.CARD_GAP, () => { if (sq.length) { const r = sq.splice(0); r.forEach(([t]) => { if (this._f2Pend) delete this._f2Pend[t]; }); this.renderStored(); r.forEach(([t, el]) => this._storeGenFX(t, el, 58)); } });   // 保險:沒有對應子彈卡的屬塊照樣出現
+        if (fx.orb) this._orbRun(fx, C, alive, hitIdx, dmgOf, vic, crowd);   // 無屬大光球
         this.time.delayedCall(fx.lastLand + 30, () => { if (alive()) this._f2HitTick(true, C._H); });   // 保險:HIT 一定數到 n
+      }
+      // ── 無屬大光球(ORB2;樣品 v51/v52 orbStrike/orbMake/orbFly/orbBurst)──
+      _orbTex() {   // 光球(白心粉紅邊、無描邊)與粉紅小愛心:程式畫,各一張 64×64
+        if (!this.textures.exists('orb2_ball')) { const cv = this.textures.createCanvas('orb2_ball', 64, 64), g = cv.getContext(), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+          [[0, 'rgba(255,255,255,1)'], [0.34, 'rgba(255,246,250,1)'], [0.56, 'rgba(255,168,210,1)'], [0.76, 'rgba(255,92,168,0.96)'], [0.86, 'rgba(255,92,168,0.5)'], [1, 'rgba(255,92,168,0)']].forEach(s => gr.addColorStop(s[0], s[1]));
+          g.fillStyle = gr; g.fillRect(0, 0, 64, 64); cv.refresh(); }
+        if (!this.textures.exists('orb2_heart')) { const cv = this.textures.createCanvas('orb2_heart', 64, 64), g = cv.getContext();
+          g.beginPath(); g.moveTo(32, 54); g.bezierCurveTo(4, 36, 6, 10, 22, 10); g.bezierCurveTo(28, 10, 32, 15, 32, 19); g.bezierCurveTo(32, 15, 36, 10, 42, 10); g.bezierCurveTo(58, 10, 60, 36, 32, 54); g.closePath(); g.fillStyle = '#ff5fa8'; g.fill();
+          g.fillStyle = 'rgba(255,230,242,0.9)'; g.beginPath(); g.ellipse(21, 21, 6, 4, -0.6, 0, Math.PI * 2); g.fill(); cv.refresh(); }
+      }
+      _orbImg(key, x, y, size, depth) { const o = this.add.image(x, y, key).setDepth(depth); o.setScale(size / (key === 'orb2_ball' ? 0.85 : 1) / 64); return o; }   // size=看得到的直徑(球貼圖外圈 15% 是透明漸層)
+      _orbEnd() { const w = W - 2 * BX0, r = this.pHpRatio != null ? this.pHpRatio : this.playerHP / Math.max(1, this.maxHP); return Math.max(BX0 + 16, Math.min(W - BX0 - 16, BX0 + w * Math.max(0, Math.min(1, r)))); }   // 血量末端(畫面上的)
+      _orbRun(fx, C, alive, hitIdx, dmgOf, vic, crowd) {   // 時刻全照 planOrb:t0 開始聚球(180)→ 由左到右每顆差 70 出手 → 飛 320 打中
+        const O = fx.orb, n = O.n, lv = n >= 9 ? 3 : 2, tg = vic.filter(v => v).sort((a, b) => (a.sprite ? a.sprite.x : CX) - (b.sprite ? b.sprite.x : CX)), multi = tg.length > 1;
+        const size = ORB.size[n >= 18 ? 2 : n >= 9 ? 1 : 0] * (multi ? ORB.multi : 1), boxes = [], st = new Map(); let counted = false;
+        fx.neu.forEach(q => { const b = fx.blockInfo[q.i].b; let x = null; boxes.forEach(z => { if (z.b === b) x = z; }); if (!x) boxes.push(x = { b, i: hitIdx(b), m: 0 }); x.m++; });
+        const addHits = () => { if (counted) return; counted = true; for (let q = 0; q < n; q++) this._f2HitTick(false, C._H); };   // HIT:第一顆打中時一次加上全部無屬格數
+        const up = () => !!(this.sys && this.sys.isActive()), base = this.time.now || 0;   // base=時間表原點(resolve 那一刻);飛行時間扣掉排程接力的延遲,讓光球準時在計畫時刻打中
+        const flyMs = k => { const h = O.hits[Math.min(k, O.hits.length - 1)] + Math.max(0, k - O.hits.length + 1) * ORB.gap; return Math.max(60, Math.min(ORB.fly, h - ((this.time.now || 0) - base))); };
+        this.time.delayedCall(O.t0, () => {
+          if (!up()) return; this._orbTex();
+          const x0 = this._orbEnd(), y0 = PHP_Y, core = this._orbImg('orb2_ball', x0, y0, multi ? size * 1.2 : size, 65), ck = core.scaleX; core.setScale(ck * 0.2);
+          this.tweens.add({ targets: core, scale: ck, duration: ORB.gather, ease: 'Back.out' });
+          for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, d = 34 + Math.random() * 24, m = this._f2Dot(x0 + Math.cos(a) * d, y0 + Math.sin(a) * d * 0.7, ORB.pink, 3, 64, false);
+            this.tweens.add({ targets: m, x: x0, y: y0, scale: 0.4, duration: ORB.gather * (0.7 + Math.random() * 0.3), ease: 'Quad.easeIn', onComplete: () => m.destroy() }); }
+          HitSfx.queue(this, 4);   // 聚球小嗶(同方塊上卡那一種,k 固定 4);?sfx2=0 不響
+          this.time.delayedCall(ORB.gather, () => {
+            if (!up()) { if (core.scene) core.destroy(); return; }
+            if (tg.length > 1) this.tweens.add({ targets: core, scale: 0, duration: (tg.length - 1) * ORB.gap + 80, onComplete: () => core.destroy() }); else core.destroy();
+            if (!tg.length) { addHits(); return; }
+            const P = { fx, C, boxes, st, lv, size, multi, crowd, dmgOf, addHits, x0, y0, n };
+            tg.forEach((v, k) => this.time.delayedCall(k * ORB.gap, () => {
+              if (!up()) return; if (HitSfx.on(this)) this.labSnd(['s_fire1', 's_fire2', 's_fire3'][Math.floor(Math.random() * 3)], 0.55);   // 射出:遊戲出手聲(?sfx2=0 不響)
+              const ex = v.sprite ? v.sprite.x : CX, ey = v.sprite ? (v.cy != null ? v.cy : v.sprite.y) : BATTLE_CY, side = multi && ex < CX - 5 ? -1 : multi && ex > CX + 5 ? 1 : x0 >= ex ? 1 : -1;
+              this._orbFly(x0, y0, ex, ey, size, side, dir => this._orbHit(v, k, dir, ex, ey, P), flyMs(k));
+            }));
+          });
+        });
+      }
+      _orbHit(v, k, dir, ex, ey, P) {   // 一顆打中:HIT、這隻的無屬總傷害(照原本每宮每塊的分段結算順序)、反應、爆開
+        if (!this.sys || !this.sys.isActive()) return; P.addHits(); const lastB = P.boxes.length - 1;
+        P.boxes.forEach((B, bi) => { for (let q = 0; q < B.m; q++) this._f2Part(B.i, q, B.m, [v], q === B.m - 1, 'neutral', P.fx.n >= 18 && B.i === 0, P.dmgOf, P.st, 0, P.crowd, P.multi, P.C._snap, !(k === 0 && bi === lastB && q === B.m - 1), P.n >= 9); });   // 聲音:第一顆打中播中(<9 格)/重(≥9 格);其他顆只播擊殺
+        if (v.sprite && v.sprite.active && !v.dead) {
+          this._f2From(v, P.x0, P.y0, 'neutral', 'small');
+          if (HIT2 && !this._hrBlk(v, P.C._snap)) { if (this._hrDead(v)) this._hrKill(v, false); else this._hrHit(v, P.lv, { x: v.sprite.x - dir.x * 100, y: P.y0 }, 'neutral', v.sprite.x, true); }   // 後退+歪頭、不染色
+          else this._f2Kick(v, o2 => { o2.jx = (dir.x >= 0 ? 1 : -1) * (2.5 + Math.random() * 2); o2.jsq = 0.07; });   // ?hit2=0 或被盾擋下:照舊的命中小動作
+        }
+        this._orbBurst(ex, ey, P.size, P.multi);
+      }
+      _orbFly(x, y, tx, ty, size, side, done, ms) {   // 二次曲線往側邊甩出去再彎回敵人(Sine.easeIn、320ms);尾線=剛飛過那段路徑,頭寬=直徑×0.78、往尾收尖變淡;打中後 140ms 收進撞擊點
+        const T = ORB.tail, o = this._orbImg('orb2_ball', x, y, size, 65), k = o.scaleX;
+        const cx = Math.max(8, Math.min(W - 8, side > 0 ? Math.max(x + 30, tx + ORB.swing) : Math.min(x - ORB.swingNear, tx - ORB.swing))), cy = (y + ty) / 2 - 6;
+        const at = t => { const u = 1 - Math.cos(Math.max(0, Math.min(1, t)) * Math.PI / 2), w = 1 - u; return { x: w * w * x + 2 * w * u * cx + u * u * tx, y: w * w * y + 2 * w * u * cy + u * u * ty }; };
+        const gl = this.add.image(x, y, fxGlowTex(this)).setDepth(64.9).setTint(ORB.pink).setAlpha(0.55); gl.setDisplaySize(size * 1.9, size * 1.9);
+        const tail = this.add.graphics().setDepth(64.7), f = { t: 0 }; let last = 0;
+        const draw = t => { if (!tail.scene) return; tail.clear(); const p = []; for (let j = 0; j <= T.n; j++) p.push(at(t - j * T.dt));
+          const nm = p.map((q, j) => { const a = p[Math.max(0, j - 1)], b = p[Math.min(T.n, j + 1)], dx = a.x - b.x, dy = a.y - b.y, L = Math.hypot(dx, dy) || 1; return { x: -dy / L, y: dx / L }; });
+          for (let j = 0; j < T.n; j++) { if (Math.hypot(p[j].x - p[j + 1].x, p[j].y - p[j + 1].y) < 0.5) continue; const f0 = 1 - j / T.n, f1 = 1 - (j + 1) / T.n;
+            [[1, ORB.pink, 0.7], [0.44, ORB.core, 0.9]].forEach(s => { const w0 = size * T.w * s[0] * f0 / 2, w1 = size * T.w * s[0] * f1 / 2; tail.fillStyle(s[1], s[2] * (0.2 + 0.8 * f0));
+              tail.fillPoints([{ x: p[j].x + nm[j].x * w0, y: p[j].y + nm[j].y * w0 }, { x: p[j + 1].x + nm[j + 1].x * w1, y: p[j + 1].y + nm[j + 1].y * w1 }, { x: p[j + 1].x - nm[j + 1].x * w1, y: p[j + 1].y - nm[j + 1].y * w1 }, { x: p[j].x - nm[j].x * w0, y: p[j].y - nm[j].y * w0 }], true); }); } };
+        this.tweens.add({ targets: f, t: 1, duration: ms || ORB.fly, ease: 'Linear', onUpdate: () => { const q = at(f.t); if (o.scene) o.setPosition(q.x, q.y).setScale(k * (1 - 0.18 * f.t)); if (gl.scene) gl.setPosition(q.x, q.y); draw(f.t);
+            if (f.t - last > 0.12) { last = f.t; const h = this._orbImg('orb2_heart', q.x + Math.random() * 24 - 12, q.y + Math.random() * 20 - 10, size * 0.22, 64.85); this.tweens.add({ targets: h, y: h.y + 8 + Math.random() * 12, alpha: 0, duration: 320, onComplete: () => h.destroy() }); } },
+          onComplete: () => { if (o.scene) o.destroy(); if (gl.scene) gl.destroy(); const r = { t: 1 }; this.tweens.add({ targets: r, t: 1 + T.n * T.dt, duration: T.out, onUpdate: () => draw(r.t), onComplete: () => { if (tail.scene) tail.destroy(); } });
+            const dx = tx - cx, dy = ty - cy, L = Math.hypot(dx, dy) || 1; try { done({ x: dx / L, y: dy / L }); } catch (er) { console.error('feel2 orb hit', er); } } });
+      }
+      _orbBurst(x, y, size, multi) {   // 爆開:粉紅柔光、兩圈光環、小光球、粉紅點、粉紅愛心(沒有整畫面或整隻怪的白閃)
+        const z = size / 66, R = (a, b) => a + Math.random() * (b - a);
+        const soft = this.add.image(x, y, fxGlowTex(this)).setDepth(60).setTint(ORB.pink).setAlpha(0.75); soft.setDisplaySize(size * 1.7, size * 1.7); const s1 = soft.scaleX;
+        this.tweens.add({ targets: soft, alpha: 0, scale: s1 * 3 / 1.7, duration: 240, onComplete: () => soft.destroy() });
+        [[ORB.pink, 0.35, 1.4, 320], [ORB.pale, 0.2, 1.9, 420]].forEach(s => { const r = this.add.circle(x, y, 40, 0, 0).setStrokeStyle(4, s[0], 0.9).setDepth(61).setScale(s[1] * z); this.tweens.add({ targets: r, scale: s[2] * z, alpha: 0, duration: s[3], ease: 'Quad.out', onComplete: () => r.destroy() }); });
+        for (let i = 0; i < (multi ? 5 : 8); i++) { const a = i / (multi ? 5 : 8) * Math.PI * 2 + R(-0.3, 0.3), d = R(44, 70) * z, m = this._orbImg('orb2_ball', x, y, R(14, 22) * z, 63), k = m.scaleX;
+          this.tweens.add({ targets: m, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, scale: k * 0.25, alpha: 0, duration: R(300, 400), ease: 'Quad.out', onComplete: () => m.destroy() }); }
+        for (let i = 0; i < (multi ? 8 : 14); i++) { const a = i / (multi ? 8 : 14) * Math.PI * 2, d = R(40, 74) * z, p = this._f2Dot(x, y, i % 3 ? ORB.pink : ORB.pale, 2.4, 62, false);
+          this.tweens.add({ targets: p, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, alpha: 0, scale: 0.4, duration: R(280, 420), ease: 'Quad.out', onComplete: () => p.destroy() }); }
+        for (let i = 0; i < (multi ? 3 : 7); i++) { const a = R(-Math.PI, 0), d = R(34, 66) * z, h = this._orbImg('orb2_heart', x, y, R(15, 24) * z, 66), k = h.scaleX; h.setScale(k * 0.4);
+          this.tweens.add({ targets: h, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, scale: k, duration: 220, ease: 'Quad.out', onComplete: () => this.tweens.add({ targets: h, y: h.y - 18, alpha: 0, duration: 300, onComplete: () => h.destroy() }) }); }
       }
       _f2NeuBar(fx, C, x, j, o, vic, multi, crowd, hitIdx, dmgOf) {   // 無屬方塊到血條:回血演出(第 ⑦ 步前沿用現行 animPlayerHP+浮字,每宮一次)→ 再飛去打每隻怪
         if (o._f2tr) { o._f2tr.dead = true; o._f2tr = null; }
         const i = hitIdx(x.b), first = fx.neu.filter(q => B_of(q) === x.b)[0]; function B_of(q) { return fx.blockInfo[q.i].b; }
         if (C._f7) { try { this._f7Absorb(C._f7, o, j, x.b); } catch (er) { console.error('feel2 _f7Absorb', er); this._f7End(C._f7); } } else if (first && first.i === j && x.b != null && C.healPlan && i >= 0 && C.healPlan[i] != null && this.teamRcv > 0) { const br = Math.floor(x.b / 3) * 3, bc = (x.b % 3) * 3, cen = this.cellCenter(br + 1, bc + 1), hv = C.healPlan[i] || 0; this.labSnd('s_heal', 0.7); this.animPlayerHP(true, !!this.tut); this.floatText(cen.x, cen.y, '💚+' + hv, '#74e09a'); }
+        if (fx.orb) { if (o && o.active) this.tweens.add({ targets: o, scale: 0, duration: 110, onComplete: () => this._f2Free(o) }); return; }   // 無屬大光球:方塊停在血條裡(縮掉),由 _orbRun 從血量末端打
         const nb = fx.neu.find(q => q.i === j), dur = Math.max(1, nb.hit - nb.bar), mates = fx.neu.filter(q => B_of(q) === x.b), k = mates.indexOf(nb), m = mates.length, st = (C._neuSt = C._neuSt || new Map()), stv = st.get(x.b) || new Map(); st.set(x.b, stv);
         vic.forEach(v => { if (v.sprite) this._f2From(v, o.x, o.y, 'neutral', 'small'); });
         vic.forEach((v, vi) => { if (!v.sprite) return; let p = vi === 0 ? o : null; if (!p) { if (this._f2Fly >= FX_T2.FLY_CAP) return; p = this._f2Cube(NEUTRAL_FILL, o.x, o.y, (RECT / 96) * 0.5); }
           const tx = v.sprite.x + (Math.random() * 28 - 14), ty = v.cy + (Math.random() * 24 - 10); this._f2Trail(p, 0xbfe6ff, 14);
           this.tweens.add({ targets: p, scale: (RECT / 96) * (multi ? 0.5 : 0.62), angle: p.angle + 200 + Math.random() * 160, duration: dur });
-          this._f2Bez(p, p.x, p.y, this._f2Ctrl(p.x, p.y, tx, ty, (j % 2 ? 1 : -1) * (18 + Math.random() * 22)), tx, ty, dur, 'Quad.easeIn', null, () => { this._f2Free(p); this._f2Kick(v, o2 => { o2.jx = (tx < v.sprite.x ? 1 : -1) * (2.5 + Math.random() * 2); o2.jsq = 0.07; }); this._f2Spark(tx, ty, 0xbfe6ff, 3, 18, 160); });
+          this._f2Bez(p, p.x, p.y, this._f2Ctrl(p.x, p.y, tx, ty, (j % 2 ? 1 : -1) * (18 + Math.random() * 22)), tx, ty, dur, 'Quad.easeIn', null, () => { this._f2Free(p); if (!this._hrOwn(v)) this._f2Kick(v, o2 => { o2.jx = (tx < v.sprite.x ? 1 : -1) * (2.5 + Math.random() * 2); o2.jsq = 0.07; }); this._f2Spark(tx, ty, 0xbfe6ff, 3, 18, 160); });
         });
-        this.time.delayedCall(dur, () => { if (!this.sys || !this.sys.isActive()) return; this._f2HitTick(false, C._H); this._f2Part(i, k, m, vic, k === m - 1, 'neutral', fx.n >= 18 && i === 0, dmgOf, stv, 0, crowd, multi, C._snap, false, (fx.n >= 18 && i === 0) || fx.neu.length >= 9); });
+        const _hrBx = o.x;   // 受擊反應:無屬方塊離開血條那一點=出招方向
+        this.time.delayedCall(dur, () => { if (!this.sys || !this.sys.isActive()) return; this._f2HitTick(false, C._H); this._f2Part(i, k, m, vic, k === m - 1, 'neutral', fx.n >= 18 && i === 0, dmgOf, stv, 0, crowd, multi, C._snap, false, (fx.n >= 18 && i === 0) || fx.neu.length >= 9); if (HIT2) this._hrNeu(vic, _hrBx, j, C._snap); });
       }
       _f2Part(i, k, m, vic, last, el, bigHit, dmgOf, st, lane, crowd, multi, snap, quiet, hv) {   // snap=resolve 當下快照的盾/擋下狀態(連放時不讀到下一手重設的值)   // 第 i 宮第 k/m 發落地(結算已在 resolve 定案,這裡只分段顯示);最後一發=zoneStrike 彈著回呼同內容同順序   // hv=🆕戰鬥聲音 v2 這一發的最後一下算「重」(手繪收尾/≥18 第一宮/大招打中/無屬 ≥9 格)
         if (i < 0) return; let anyHit = false, anyBlock = false; const _s2 = HitSfx.on(this), _kl = [];   // _kl=這一發把顯示血量打到 0 的怪(真 hp 已 ≤0)=打死的那一下
@@ -9354,6 +9612,7 @@
         return c;
       }
       _f5Hit(g, v) {   // 一隻怪被這組大招打到(傷害同一刻由 _f5Run 處理):命中演出+受擊狀態(走步 4 的覆蓋圖/偏移層)
+        if (v && v._hr) this._hrCalm(v);   // 受擊反應:大招接手,身上的反應 90ms 收掉(進大招狀態的當下直接不套)
         const c = g._c, el = g.el, k = c.k, D = c.D(v), x = v.sprite.x, y = v.cy;
         if (el === 'thunder') { this._f2Strike(x, y, D * 1.4, c.merged ? 1.6 : 1); if (this._f8 && this._f8.e === v && this._f8.g === g) return; this.time.delayedCall(60, () => { if (!v.sprite || !v.sprite.active) return; this._f5Loop('fx_thunder_residue8', x, y, D * 1.45 * (c.merged ? 1.3 : 1), 40 / k, 2); this._f5Status(v, 'thunder', 400 * k, c); this._f2Kick(v, (q, t) => { q.zapUntil = t + 400 * k; }); }); return; }
         if (el === 'fire') { this._f5Status(v, 'fire', (c.merged ? 620 : 380) * k, c); this._f5Burn(v, c); return; }
@@ -9522,6 +9781,7 @@
             items.push({ h, g, c, eff, t }); });
           if (!items.length) return; items.sort((a, b) => a.t - b.t); let acc = 0, k = items.length - 1; for (let q = 0; q < items.length; q++) { acc += items[q].eff; if (acc >= C.before.get(v)) { k = q; break; } }
           let it = items[k]; const hq = it.c && !it.c.hd && fx.hdOf && fx.hdOf[it.c.el]; if (hq) it = { h: C.hits.find(q => q.b === hq.b) || it.h, g: null, c: hq, eff: it.eff, t: hq.hit[hq.m - 1] };   // 單體版被同屬「不是播手繪那張」的卡打死:記成該屬 M 死法、時刻對到手繪那一發
+          if (fx.orb && !it.g && !it.c && it.h.el === 'neutral') { v._fatal = { b: it.h.b, el: 'neutral', lvl: 'orb', at: now + it.t, killAt: now + fx.killAt, g: null, src: { x: this._orbEnd(), y: PHP_Y }, started: false }; return; }   // 無屬大光球打死=撞飛
           const lvl = it.g ? 'big' : (it.c && it.c.hd) ? 'mid' : 'small', el = it.h.el; if (lvl === 'small' || !F2_HD16[el]) return;
           const slot = it.g ? it.g.slots[0] : it.c.slot, card = this.teamCards && this.teamCards[slot];
           v._fatal = { b: it.h.b, el, lvl, at: now + it.t, killAt: now + fx.killAt, g: it.g || null, src: { x: card ? card.rect.x : CX, y: CARDS_Y - 26 }, started: false }; });
@@ -9560,7 +9820,7 @@
       _f6Start(e) {   // 開演一隻怪的屬性死亡。大招=被打到那一刻(反應姿勢+停住);中級=killEnemy 那一刻。成立回 true
         const f = e._fatal; if (!f || f.fin || f.started || !e.sprite || !e.sprite.active) return false;
         if (f.lvl === 'big' && e.hp > 0 && !e.dead) { e._fatal = null; return false; }   // 中途被救回 → 不死
-        const kind = f.el + (f.lvl === 'big' ? 'B' : 'M'), c = f.g ? f.g._c : null; if (f.lvl === 'big' && !c) return false;
+        const kind = f.lvl === 'orb' ? 'neutralO' : f.el + (f.lvl === 'big' ? 'B' : 'M'), c = f.g ? f.g._c : null; if (f.lvl === 'big' && !c) return false;
         if (kind === 'waterB' && c.surfY == null) return false;
         const b = this._f6Build(e, kind, f, c); if (!b) return false;
         const st = this._fxStOn(e, { kind: 'death', dur: b.dur, ov: b.ov || null, upd: b.upd }); if (!st) return false;
@@ -9576,6 +9836,14 @@
         const fly = (P, ms, spin, dist, pose) => (st, t) => {   // 沿出招線(卡→怪)飛走:邊飛邊縮小旋轉,後 30% 淡出
           const o = st.off; if (t < P) { pose(o, t); return; } const u = eq(cl((t - P) / ms)), p = pose ? pose(o, P, true) : null, bx = p ? p.dx : 0, by = p ? p.dy : 0, ba = p ? p.ang : 0;
           o.dx = bx + vx * dist * u; o.dy = by + vy * dist * u; o.ang = ba + spin * u; o.sx = o.sy = 1 - 0.65 * u; st.alpha = u > 0.7 ? 1 - (u - 0.7) / 0.3 : 1; };
+        if (kind === 'neutralO') {   // 無屬大光球打死(樣品 v52 orbKill):先退一下 90ms → 順撞擊方向往上撞飛(橫移 80~150、上 155、轉兩圈、縮到 10%、1100ms Cubic.out),身後粉紅殘影,最後散成粉紅小點
+          const s = Math.abs(vx) < 0.15 ? (Math.random() < 0.5 ? -1 : 1) : side, dx1 = Math.max(24, Math.min(W - 24, x0 + s * (80 + 70 * Math.abs(vx)))) - x0; let last = 0, done = false;
+          return { dur: 1190, upd: (st, t) => { const o = st.off, a = eq(cl(t / 90)); if (t < 90) { o.dx = -s * 6 * a; o.dy = -2 * a; o.ang = s * 8 * a; return; }
+              const p = cl((t - 90) / 1100), u = 1 - Math.pow(1 - p, 3); o.dx = -s * 6 + (dx1 + s * 6) * u; o.dy = -2 - 153 * u; o.ang = s * 8 + s * 720 * u; o.sx = o.sy = 1 - 0.9 * u; st.alpha = 1 - 0.85 * u;
+              if (p < 0.47 && u - last > 0.12) { last = u; const m = this._f6Img(e, fxGlowTex(this), sp.x + o.dx, cy + o.dy, D * 0.55 * (1 - 0.9 * u) + 8, 9.9, ORB.pink, 0.6); if (m) this.tweens.add({ targets: m, scale: m.scaleX * 0.1, alpha: 0, duration: 260, onComplete: () => m.destroy() }); }
+              if (p >= 1 && !done) { done = true; st.alpha = 0; for (let i = 0; i < 6; i++) { const q = this._f2Dot(sp.x + o.dx, cy + o.dy, i % 2 ? ORB.pink : ORB.pale, 2.2, 13, false), aa = Math.random() * 6.28, dd = 9 + Math.random() * 11; this.tweens.add({ targets: q, x: q.x + Math.cos(aa) * dd, y: q.y + Math.sin(aa) * dd, alpha: 0, duration: 220 + Math.random() * 100, onComplete: () => q.destroy() }); } } },
+            start: () => { T(90, () => { this._f6ShadowOff(e, 200); this._f6Sound(e); }); } };
+        }
         if (kind === 'fireM') {
           let last = 0; const pose = (o, t) => { const a = eq(cl(t / 110)); if (o) { o.dx = side * 8 * a; o.dy = -3 * a; o.ang = side * 14 * a; } return { dx: side * 8, dy: -3, ang: side * 14 }; }, f2 = fly(110, 480, side * 240, 240, pose);
           return { dur: 590, ov: { col: 0x3a2c26, a: 0 }, upd: (st, t) => { f2(st, t); st.ov.a = cl(t / 110); if (t >= 110) { const u = eq(cl((t - 110) / 480)); if (u - last > 0.18) { last = u; const s = this._f6Img(e, fxGlowTex(this), sp.x + st.off.dx, cy + st.off.dy, D * 0.4, 13, 0x4a4440, 0.5); if (s) this.tweens.add({ targets: s, y: s.y - 16, alpha: 0, scale: s.scaleX * 2, duration: 360, onComplete: () => s.destroy() }); } } },
@@ -9904,9 +10172,9 @@
       }
       _f2HdZap(X, k, dur, held, vic, ox, oy, tier) {   // 步 3 雷(清滿 9 格的卡):最後一發不飛;卡頭火花 → 在舊落點時刻每隻受擊者落下手繪雷柱(全體時第 vi 隻晚 vi×40ms,讀成一道道分開的雷)
         if (held) this._f2Free(held); const sp = this._f2Img('fx_thunder_spark_' + (1 + (k % 3)), ox, oy, 34, 63); if (sp) { const s0 = sp.scaleX; sp.setScale(s0 * 0.5); this.tweens.add({ targets: sp, scale: s0 * 1.2, alpha: 0, duration: Math.min(dur, 160), ease: 'Quad.easeOut', onComplete: () => sp.destroy() }); }
-        const multi = X.multi, pts = vic.filter(v => v.sprite).map(v => ({ v, x: v.sprite.x, y: v.cy, h: (v.cardW || 96) * (multi ? 1.15 : 1.4) }));   // 位置在出手當下記下(命中與死亡同一刻時不受影響)
+        const multi = X.multi, pts = vic.filter(v => v.sprite).map(v => { const top = HIT2 && !this._hrDies(v, X), sz = v.cardW || 96; return { v, x: v.sprite.x, y: v.cy - (top ? sz * (multi ? 0.3 : 0.36) : 0), h: sz * (multi ? 1.15 : 1.4) * (top ? 0.85 : 1) }; });   // 位置在出手當下記下(命中與死亡同一刻時不受影響);受擊反應 v50(參數 v47 2-2):沒被打死的怪,天雷爆點改打在頭上、縮到 85%(看得到落地壓扁)
         this.time.delayedCall(dur, () => { if (!this.sys || !this.sys.isActive()) return;
-          pts.forEach((p, vi) => { this._f2Fin(p.x, p.y, p.v, X.col, tier, vi === 0, multi); this._f2Kick(p.v, (q, t) => { q.zapUntil = t + 130; q.jsq = 0.05; });
+          pts.forEach((p, vi) => { this._f2Fin(p.x, p.v.cy, p.v, X.col, tier, vi === 0, multi); if (!this._hrOwn(p.v)) this._f2Kick(p.v, (q, t) => { q.zapUntil = t + 130; q.jsq = 0.05; });
             const go = () => { if (this.sys && this.sys.isActive() && !(this._f8 && this._f8Defer(p.v, () => this._f2Strike(p.x, p.y, p.h)))) this._f2Strike(p.x, p.y, p.h); }; if (!vi) go(); else this.time.delayedCall(vi * 40, go); }); });
       }
       _f2HdFinal(X, e, vic, ang) {   // 步 3 中級手繪(規格 4.3,最後一擊疊上):單體=打在那隻;全體(步 5 大招上線前的過渡)=火/風一張蓋全排、水/土打中間那隻;雷另走 _f2HdZap
@@ -9917,7 +10185,8 @@
         const cx = multi ? tg.reduce((s, v) => s + v.sprite.x, 0) / tg.length : e.sprite.x, cy = multi ? tg.reduce((s, v) => s + v.cy, 0) / tg.length : e.cy;
         if (el === 'fire') { const h = multi ? span * 0.85 : szc * 1.3; this._f2Sheet(key, cx, cy + h * 14 / 256, h, 0, 30); return; }   // 火圖中心在影格中心上方約 14/256 → 往下補
         if (el === 'wind') { if (multi) this._f2Sheet(key, cx, cy, span * 0.85, Math.PI / 4 - 0.17, 30); else this._f2Sheet(key, e.sprite.x, e.cy, szc * 1.4, (FX2.s6 && e._fatal && e._fatal.lvl === 'mid' && e._fatal.b === X.c.b ? Math.atan2(e.cy - e._fatal.src.y, e.sprite.x - e._fatal.src.x) : ang) + Math.PI / 4, 30); return; }   // 風圖本身左下→右上(−45°)
-        const at = multi ? mid : e, h = (at.cardW || 96) * (multi ? 1.6 : 1.4); this._f2Sheet(key, at.sprite.x, at.cy + (el === 'water' ? h * 6 / 256 : 0), h, 0, 30);   // 水(_v2 圖)中心偏上約 6/256 → 往下補
+        const at = multi ? mid : e, h = (at.cardW || 96) * (multi ? 1.6 : 1.4), top = HIT2 && el === 'earth' && !this._hrDies(at, X);   // 受擊反應(v47 2-2):沒打死時巨石往上 0.5×格寬(多隻 0.56)、縮到 85%,停在被壓扁的頭上
+        this._f2Sheet(key, at.sprite.x, at.cy + (el === 'water' ? h * 6 / 256 : 0) - (top ? (at.cardW || 96) * (multi ? 0.56 : 0.5) : 0), top ? h * 0.85 : h, 0, 30);   // 水(_v2 圖)中心偏上約 6/256 → 往下補
       }
       _f2From(v, x, y, el, lvl) { v._hitFromX = x; v._hitFrom = { x, y, el, lvl }; }   // 死亡打飛方向(playDeath 讀 _hitFromX)+ 步 6 屬性死亡要用的出招來源
       _f2Shot(X, k, last, dur, tier) {   // 第 k 發出手(只演出;命中結算由時間表另排在同一時刻)
@@ -9938,7 +10207,7 @@
             let px = ox, py = oy; this.tweens.add({ targets: o, scale: S0 * (multi ? 0.55 : 0.7), angle: R(200, 420) * (k % 2 ? 1 : -1), duration: dur });
             this._f2Bez(o, ox, oy, c, tx, ty, dur, 'Quad.easeIn', u => { const w = Math.sin(u * 3 * Math.PI + wob) * 3 * (1 - u); o.x += nx * w; o.y += ny * w; if (tail && tail.scene) { tail.setPosition(o.x, o.y).setRotation(Math.atan2(o.y - py, o.x - px)); const f = 1 + ((Math.floor((this.time.now || 0) / 80) + k) % 3); if (this.textures.exists('fx_fire_tail_' + f)) tail.setTexture('fx_fire_tail_' + f); } px = o.x; py = o.y; },
               () => { if (tail) tail.destroy(); this._f2Free(o); const pop = this._f2Img('fx_fire_pop', tx, ty, multi ? 34 : 44, 63); if (pop) this._f2Puff(pop, 0.4, 1, 80, 150, true); else this._f2Spark(tx, ty, X.col, 5, 20, 220); for (let e2 = 0; e2 < 2; e2++) { const d = this._f2Dot(tx + R(-8, 8), ty, e2 ? 0xff7a2a : 0xffd34a, 2.5, 62, true); this.tweens.add({ targets: d, y: ty - R(22, 34), alpha: 0, duration: R(380, 480), onComplete: () => d.destroy() }); }
-                this._f2Kick(v, q => { q.jx = (tx < v.sprite.x ? 1 : -1) * R(3, 5.5) + (X.cx < v.sprite.x ? 2 : -2); q.jsq = 0.08; }); });
+                if (!this._hrOwn(v)) this._f2Kick(v, q => { q.jx = (tx < v.sprite.x ? 1 : -1) * R(3, 5.5) + (X.cx < v.sprite.x ? 2 : -2); q.jsq = 0.08; }); });
             return;
           }
           if (el === 'wind' && !last) {
@@ -9947,7 +10216,7 @@
             this._f2Bez(o, ox, oy, c, tx, ty, dur, 'Sine.easeIn', () => { if (blade && blade.scene) blade.setPosition(o.x, o.y).setRotation(Math.atan2(o.y - py, o.x - px)); px = o.x; py = o.y; },
               () => { if (Math.random() < 0.5) { const lf = this._f2Img('fx_wind_leaf_' + (1 + (k % 2)), tx, ty, 14, 60); if (lf) this.tweens.add({ targets: lf, x: tx + R(-30, 30), y: ty + R(18, 40), angle: R(-180, 180), alpha: 0, duration: R(420, 620), onComplete: () => lf.destroy() }); }   // 落葉(規格 4.1)
                 const ang = Math.atan2(ty - py, tx - px), sl = this._f2Img('fx_wind_slash', tx, ty, ((v.cardW || 96)) * (multi ? 0.62 : 0.8), 63, true); if (sl) { sl.setRotation(ang + Math.PI / 4); this._f2Puff(sl, 0.55, 1.1, 90, 90, false); } else this._f2Spark(tx, ty, X.col, 5, 22, 200);
-                this._f2Kick(v, (q, now) => { q.rotA = 4 * dir; q.rotT0 = now; q.rotEnd = now + 620; q.jx = dir * 2; });
+                if (!this._hrOwn(v)) this._f2Kick(v, (q, now) => { q.rotA = 4 * dir; q.rotT0 = now; q.rotEnd = now + 620; q.jx = dir * 2; });   // 受擊反應開:風原本的左右搖晃拿掉
                 if (blade) blade.destroy(); if (this._f2Fly > FX_T2.FLY_CAP) { this._f2Free(o); return; }   // 穿透:在飛超過 40 顆就省略後續飛
                 const ex = tx + Math.cos(ang) * 120, ey = ty + Math.sin(ang) * 120; this.tweens.add({ targets: o, x: ex, y: ey, alpha: 0, duration: 160, ease: 'Quad.out', onComplete: () => this._f2Free(o) }); });
             return;
@@ -9964,19 +10233,20 @@
         this.time.delayedCall(dur, () => { if (!this.sys || !this.sys.isActive()) return; const now = this.time.now || 0;
           vic.forEach(v => { if (!v.sprite) return; const ex = v.sprite.x + (Math.random() * 24 - 12) * (X.multi ? 0.7 : 1), ey = v.cy + (Math.random() * 20 - 10);
             if (draw) { this._f2Bolts.push({ x0: ox, y0: oy, x1: ex, y1: ey, pts: this._f2Jag(ox, oy, ex, ey), until: now + 70, mid: now + 35, w: X.multi ? 0.8 : 1 }); const hi = this._f2Img('fx_thunder_hit', ex, ey, X.multi ? 40 : 52, 63); if (hi) { hi.setScale(hi.scaleX * 0.8); this.tweens.add({ targets: hi, scale: hi.scaleX * 1.44, alpha: 0, duration: 110, ease: 'Quad.in', onComplete: () => hi.destroy() }); } }
-            this._f2Kick(v, (q, t) => { q.zapUntil = t + 130; q.jsq = 0.05; }); }); });
+            if (!this._hrOwn(v)) this._f2Kick(v, (q, t) => { q.zapUntil = t + 130; q.jsq = 0.05; }); }); });   // 受擊反應開:雷原本的左右抖不演
       }
       _f2Water(X, k, last, dur, tier, held, vic) {   // 水:每發從卡嘴出一顆、連成一條水管;全體時一發一顆(落點那隻演受擊,所有怪同時吃傷)
         if (held) this._f2Free(held); const s = X.stream, mx = X.cx, my = CARDS_Y - 26, multi = X.multi, S0 = RECT / 96, R = (a, b) => a + Math.random() * (b - a); if (s) s.pend = Math.max(0, s.pend - 1);
         const byX = X.byX.filter(v => v.sprite); if (!byX.length) return; let tg;
         if (last || byX.length === 1) tg = last ? X.mid || byX[0] : byX[0];
         else { const lo = byX[0].sprite.x, hi = byX[byX.length - 1].sprite.x, p = X.c.m > 2 ? k / (X.c.m - 2) : 0, lr = X.cx <= CX, ax = lr ? lo + (hi - lo) * p : hi - (hi - lo) * p; tg = byX.reduce((a, b) => Math.abs(b.sprite.x - ax) < Math.abs(a.sprite.x - ax) ? b : a, byX[0]); }
+        if (X.tgs) X.tgs[k] = tg;
         const tx = tg.sprite.x + (byX.length === 1 && !last ? R(-5, 5) : 0), ty = tg.cy + R(-5, 5), L = Math.hypot(tx - mx, ty - my) || 1, ux = (tx - mx) / L, uy = (ty - my) / L;
         if (last) {   // 水砲彈
           const ball = this._f2Img('fx_water_ball', mx, my, multi ? 28 : 34, 61.5) || this._f2Dot(mx, my, 0x5ab8ff, multi ? 12 : 14, 61.5), b0 = ball.scaleX, c = this._f2Ctrl(mx, my, tx, ty, multi ? 14 : 20); ball.active = true;
           this._f2Bez(ball, mx, my, c, tx, ty, dur, 'Quad.easeIn', u => { ball.setScale(b0 * (0.35 + 0.65 * Math.min(1, u / 0.35))); ball.rotation += 0.12; }, () => { ball.destroy(); const splash = () => { const sp = this._f2Img('fx_water_splash', tx, ty, multi ? 96 : 84, 63); if (sp) this._f2Puff(sp, 0.5, 1.15, 120, 220, false);
             for (let d = 0; d < 10; d++) { const a = -Math.PI / 2 + (d - 4.5) * 0.28, r = R(34, 58), dot = this._f2Dot(tx, ty, d % 2 ? 0x3a9be8 : 0xbfe8ff, 3, 62); this.tweens.add({ targets: dot, x: tx + Math.cos(a) * r, y: ty + Math.sin(a) * r, alpha: 0, duration: R(320, 420), onComplete: () => dot.destroy() }); } }; if (!(this._f8 && this._f8Defer(tg, splash))) splash();
-            vic.forEach(v => this._f2Kick(v, q => { q.pbx = Math.max(-28, Math.min(28, q.pbx + ux * (multi ? 13 : 22))); q.pby = Math.max(-16, Math.min(16, q.pby + uy * (multi ? 7 : 12))); }));
+            vic.forEach(v => { if (!this._hrOwn(v)) this._f2Kick(v, q => { q.pbx = Math.max(-28, Math.min(28, q.pbx + ux * (multi ? 13 : 22))); q.pby = Math.max(-16, Math.min(16, q.pby + uy * (multi ? 7 : 12))); }); });
             vic.forEach((v, vi) => this._f2Fin(v === tg ? tx : v.sprite.x, v === tg ? ty : v.cy, v, X.col, tier, vi === 0, multi)); if (X.hd) this._f2HdFinal(X, tg, vic, 0); });
           return;
         }
@@ -9984,20 +10254,22 @@
         const drop = this._f2Img('fx_water_drop_' + (1 + (k % 3)), mx, my, multi ? 24 : 30, 60); if (drop) drop.setOrigin(0.78, 0.5);
         let px = mx, py = my; this._f2Bez(o, mx, my, this._f2Ctrl(mx, my, tx, ty, (mx <= tx ? -1 : 1) * (multi ? 20 : 28)), tx, ty, dur, 'Sine.easeIn', u => { ent.u = u; const r = Math.atan2(o.y - py, o.x - px); o.setRotation(r); if (drop && drop.scene) drop.setPosition(o.x, o.y).setRotation(r); px = o.x; py = o.y; },
           () => { if (drop) drop.destroy(); this._f2Free(o); const sp = this._f2Img('fx_water_splash', tx, ty, 30, 63); if (sp) { sp.setRotation(Math.atan2(-uy, -ux) + Math.PI / 2); this._f2Puff(sp, 0.45, 1, 90, 90, false); } else this._f2Spark(tx, ty, 0x7fc8ff, 4, 16, 180);
-            this._f2Kick(tg, q => { q.pbx = Math.max(-10, Math.min(10, q.pbx + ux * 2.4)); q.pby = Math.max(-10, Math.min(10, q.pby + uy * 2.4)); q.jx = (ux > 0 ? 1 : -1) * 1.4; }); });
+            if (!this._hrOwn(tg)) this._f2Kick(tg, q => { q.pbx = Math.max(-10, Math.min(10, q.pbx + ux * 2.4)); q.pby = Math.max(-10, Math.min(10, q.pby + uy * 2.4)); q.jx = (ux > 0 ? 1 : -1) * 1.4; }); });
       }
       _f2Earth(X, k, last, dur, tier, held, vic, ox, oy) {   // 土:拋到目標正上方頂點→近乎垂直砸下;全體時一發一顆(落點那隻演受擊,所有怪同時吃傷)
         if (held) this._f2Free(held); const multi = X.multi, S0 = RECT / 96, byX = X.byX.filter(v => v.sprite); if (!byX.length) return;
-        const tg = last ? (X.mid || byX[0]) : byX[k % byX.length], szc = tg.cardW || 96, tx = tg.sprite.x + (last ? 0 : Math.random() * 20 - 10), ty = tg.cy - szc * 0.24, ap = Math.min(oy, ty) - (last ? 150 : 115) * (multi ? 0.85 : 1), big = last ? (multi ? 1.2 : 1.5) : (multi ? 0.72 : 0.92);
+        const tg = last ? (X.mid || byX[0]) : byX[k % byX.length], szc = tg.cardW || 96, tx = tg.sprite.x + (last ? 0 : Math.random() * 20 - 10), ty = tg.cy - szc * 0.24 + (HIT2 && !last ? Math.min(HR.PRESS.light, k / byX.length * HR.PRESS.per) * this._hrSize(tg) * 0.6 : 0), ap = Math.min(oy, ty) - (last ? 150 : 115) * (multi ? 0.85 : 1), big = last ? (multi ? 1.2 : 1.5) : (multi ? 0.72 : 0.92);
+        if (X.tgs) X.tgs[k] = tg;   // 受擊反應:落石跟著被壓矮的怪往下落(落下時間不變)
         const o = this._f2Cube(X.col, ox, oy, S0 * 0.4), rock = this._f2Img('fx_earth_rock_' + (1 + (k % 3)), ox, oy, RECT * big * 1.85, 60), r0 = rock ? rock.scaleX : 1, p = { u: 0 }, spin = (last ? 1.5 : 3.5) * (k % 2 ? 1 : -1);
         o._f2tw = this.tweens.add({ targets: p, u: 1, duration: Math.max(1, dur), onUpdate: () => { if (!o.active) return; const u = p.u; if (u < 0.5) { const v = u / 0.5, e1 = 1 - (1 - v) * (1 - v); o.setPosition(ox + (tx - ox) * e1, oy + (ap - oy) * e1); } else { const v = (u - 0.5) / 0.5; o.setPosition(tx, ap + (ty - ap) * v * v * v); }
           const sc = 0.4 + (big - 0.4) * Math.min(1, u / 0.35); o.setScale(S0 * sc).setAngle(o.angle + spin); if (rock && rock.scene) rock.setPosition(o.x, o.y).setAngle(o.angle * 0.6).setScale(r0 * sc / big); },
           onComplete: () => { o._f2tw = null; this._f2Free(o); if (rock) rock.destroy();
-            this._f2Kick(tg, q => { q.jsq = 0.17; }); this._fxShake(90, 0.004); const gy = tg.shadow ? tg.shadow.y : ty + szc * 0.5;
+            if (!this._hrOwn(tg)) this._f2Kick(tg, q => { q.jsq = 0.17; }); this._fxShake(90, 0.004); const gy = tg.shadow ? tg.shadow.y : ty + szc * 0.5;
             for (let d = 0; d < 2; d++) { const pf = this._f2Dot(tx + (d ? 10 : -10), gy, 0xcdb48a, 7, 11.5); pf.setAlpha(0.7); this.tweens.add({ targets: pf, x: pf.x + (d ? 1 : -1) * (16 + Math.random() * 10), alpha: 0, scale: 1.6, duration: 280 + Math.random() * 80, onComplete: () => pf.destroy() }); }
             if (!last) return;
-            this._fxShake(320, 0.019); const cr = this._f2Img('fx_earth_crack', tx, gy - szc * 0.12, szc * 1.25, 11.5); if (cr) { const s = cr.scaleX; cr.setScale(s * 0.6, s * 0.36); this.tweens.add({ targets: cr, scaleX: s, scaleY: s * 0.6, duration: 160 }); this.tweens.add({ targets: cr, alpha: 0, delay: 260, duration: 420, onComplete: () => cr.destroy() }); }
-            vic.forEach((v, vi) => { if (v !== tg) this._f2Kick(v, q => { q.jsq = 0.14; }); const gy2 = v.shadow ? v.shadow.y : v.cy + (v.cardW || 96) * 0.4, dd = this._f2Dot(v.sprite.x, gy2, 0xe6c89a, 8, 11.5); dd.setAlpha(0.6); this.tweens.add({ targets: dd, scaleX: 3.2, scaleY: 1.1, alpha: 0, delay: Math.abs(v.sprite.x - tx) * 0.6, duration: 300, onComplete: () => dd.destroy() }); this._f2Fin(v === tg ? tx : v.sprite.x, v === tg ? ty : v.cy, v, X.col, tier, vi === 0, multi); }); if (X.hd) this._f2HdFinal(X, tg, vic, 0);
+            this._fxShake(320, 0.019); const cr = this._f2Img('fx_earth_crack', tx, gy - szc * 0.12, szc * 1.25, (HIT2 && !this._hrDies(tg, X)) ? 9.5 : 11.5);   // 受擊反應(v47 2-2):沒打死時地裂煙塵畫到怪後面
+            if (cr) { const s = cr.scaleX; cr.setScale(s * 0.6, s * 0.36); this.tweens.add({ targets: cr, scaleX: s, scaleY: s * 0.6, duration: 160 }); this.tweens.add({ targets: cr, alpha: 0, delay: 260, duration: 420, onComplete: () => cr.destroy() }); }
+            vic.forEach((v, vi) => { if (v !== tg && !this._hrOwn(v)) this._f2Kick(v, q => { q.jsq = 0.14; }); const gy2 = v.shadow ? v.shadow.y : v.cy + (v.cardW || 96) * 0.4, dd = this._f2Dot(v.sprite.x, gy2, 0xe6c89a, 8, 11.5); dd.setAlpha(0.6); this.tweens.add({ targets: dd, scaleX: 3.2, scaleY: 1.1, alpha: 0, delay: Math.abs(v.sprite.x - tx) * 0.6, duration: 300, onComplete: () => dd.destroy() }); this._f2Fin(v === tg ? tx : v.sprite.x, v === tg ? ty : v.cy, v, X.col, tier, vi === 0, multi); }); if (X.hd) this._f2HdFinal(X, tg, vic, 0);
           } });
       }
       _f2Landing(placed) {   // A 落地(舊規格 §5.1):每格從上方 15px 落下 70ms → 壓扁 55ms(底邊不動)→ 回彈 190ms;落地瞬間屬性色淡閃(不白閃)+ 兩側塵;取代 coalesceCells 的淡入+凝聚框+粒子
@@ -10711,7 +10983,7 @@
         if (this.aliveCount() === 0) { this._finalEnemy = null; this.stageClear(); } else { this.targetEnemy(); this.updateEnemies(); }
       }
       _ecFleeFx(e) {   // 「Bye~」漫畫對話框(白底黑框 32px)置中於頭上 + 往後(上/遠)小跳兩下略縮小 → 淡出;不旋轉、不放死亡光、不放被打飛音
-        if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子
+        if (e && e._hr) this._hrCalm(e); if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子(受擊反應:別的演出接手,反應 90ms 收掉)
         const sp = e.sprite; if (!sp || !sp.active) return;
         if (e.card) e.card.disableInteractive();
         const T = this.tweens, bs = e.baseScale || sp.scaleX || 1, y0 = (e.restY != null ? e.restY : sp.y);
@@ -10737,7 +11009,7 @@
         } });
       }
       _ecMoneyShrinkFx(e, ev) {   // 金錢怪縮小(身上的錢一路掉):往下噴金幣(純視覺,不飛進金幣數字)+ 壓扁 → 換下一隻的圖(核心已改 e.cardId/hp/max)→ 彈回;血條比例不變
-        if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子
+        if (e && e._hr) this._hrCalm(e); if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子(受擊反應:別的演出接手,反應 90ms 收掉)
         const sp = e.sprite; if (!sp || !sp.active || e.dead) return;
         const has = this.textures.exists('ui_coin'), gy = e.shadow ? e.shadow.y : sp.y + sp.displayHeight * 0.3;
         for (let k = 0; k < 7; k++) {
@@ -11147,7 +11419,7 @@
         const sp = e.sprite; if (!e.knockTw) this.tweens.add({ targets: sp, angle: dx >= 0 ? 8 : -8, duration: 130, yoyo: true, hold: 120, ease: 'Sine.inOut', onComplete: () => { if (sp.active) sp.setAngle(0); } });
       }
       _ecDuckPeck(e, tx, ty, hitCb) {   // 啄食:鴨身朝目標撲過去 34% → 命中回呼 → 彈回原位
-        if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子
+        if (e && e._hr) this._hrCalm(e); if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子(受擊反應:別的演出接手,反應 90ms 收掉)
         const sp = e.sprite; if (!sp || e.dead) { if (hitCb) hitCb(); return; }
         if (e.bob) { e.bob.stop(); e.bob = null; } if (e.knockTw) { e.knockTw.stop(); e.knockTw = null; } this._breathStop(e); this.tweens.killTweensOf(sp);
         const ry = (e.restY != null ? e.restY : sp.y), rx = (e.card ? e.card.x : sp.x), sc = e.baseScale || 1; sp.setPosition(rx, ry); sp.setScale(sc); sp.setAngle(0);
@@ -11457,7 +11729,7 @@
         if (!this._mechDone('wind_fat') && this._mechQ.indexOf('wind_fat') < 0) { this._mechQ.unshift('wind_fat'); this._mechHold = true; this._ecFatPend = true; }   // ⑨ 發生當下版:同餘火,鎖盤面到時間軸結束再跳字卡
           return 0;
         }
-        if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子
+        if (e && e._hr) this._hrCalm(e); if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子(受擊反應:別的演出接手,反應 90ms 收掉)
         const up = ev.fat > ev.from;
         this._ecDq(t, () => {
           if (e.dead || !e.sprite) return; const sp = e.sprite; e._ecFat = ev.fat; this._ecFatInstall(e);
@@ -11681,7 +11953,7 @@
         });
       }
       _ecRockRageFx(e, on) {
-        if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子
+        if (e && e._hr) this._hrCalm(e); if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子(受擊反應:別的演出接手,反應 90ms 收掉)
         const sp = e.sprite; if (!sp || !sp.active || e.dead) { if (!on) this._ecRageClear(e); return; }
         const ADD = Phaser.BlendModes.ADD, x = sp.x, y = sp.y, R = Math.max(40, (e.cardW || 70) * 0.7);
         if (on) {
@@ -11754,7 +12026,7 @@
         });
       }
       _ecHDash(e, tx, ty, hitCb) {   // 補師衝向被救者(6 成路程)→ 到達回呼 → 彈回原位
-        if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子
+        if (e && e._hr) this._hrCalm(e); if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子(受擊反應:別的演出接手,反應 90ms 收掉)
         const sp = e.sprite; if (!sp || e.dead) { if (hitCb) hitCb(); return; }
         if (e.bob) { e.bob.stop(); e.bob = null; } if (e.knockTw) { e.knockTw.stop(); e.knockTw = null; } this._breathStop(e); this.tweens.killTweensOf(sp);
         const ry = (e.restY != null ? e.restY : sp.y), rx = (e.card ? e.card.x : sp.x), sc = e.baseScale || 1; sp.setPosition(rx, ry); sp.setScale(sc); sp.setAngle(0);
@@ -11803,7 +12075,7 @@
         this._mechAdd('water_rage'); this._mechCheck(900);   // ⑳ 發生當下版(與 ⑲ 同時 → 排隊 ⑲→⑳)
       }
       _ecHealRageOn(e, ev, legacy) {   // 2026-11-11 新憤怒(核心 heal_rage):不浮字;補師圖放大縮小彈一下(暴怒彈兩下更大)+ 紅色閃光環 + 常駐生氣符號(暴怒:符號更大、氣場更濃)
-        if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子
+        if (e && e._hr) this._hrCalm(e); if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子(受擊反應:別的演出接手,反應 90ms 收掉)
         if (!e || e.dead || !e.sprite || !this.sys || !this.sys.isActive() || (this.resultOpen && this._resultTerminal)) return;   // 🩹2026-11-25 舊問題修正三 N6:終局後不重建
         if (EFX.s4 && !legacy && e._h && EnemyFX.waterRun(this, EFX, e, 'rageStart', ev)) return;
         const ADD = Phaser.BlendModes.ADD, st = ev.stage === 2 ? 2 : 1, x = e.sprite.x, y = e.sprite.y, R = Math.max(40, (e.cardW || 70) * 0.7);
@@ -12795,7 +13067,7 @@
       }
       // 敗陣演出:被打飛(後上)、縮小、旋轉、淡出,縮到很小再炸成光芒
       playDeath(e) {
-        if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子
+        if (e && e._hr) this._hrCalm(e); if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子(受擊反應:別的演出接手,反應 90ms 收掉)
         if (this._lp && this._lp.e === e) this._lpAbort(false);   // 長按環/計時器清理:被按住的敵人死了
         this._ecIronOrbClear(e); this._clearEnemyOrb(e);   // 🔥保險網:任何死亡路徑都清掉畜力球/聚集/火花/脈動計時器(免打死蓄力敵後特效殘留場上)
         const sp = e.sprite, bs = e.baseScale || 1, x0 = sp.x, y0 = (e.restY != null ? e.restY : sp.y);
@@ -12824,6 +13096,7 @@
       }
       // 敵入場:從「遠處(小、偏高、淡)」浮現到定位 —— 像往深處推進後,新敵自遠方逼近
       enemyEnter(e, delay) {
+        if (e && e._hr) this._hrDrop(e);   // 受擊反應:重生/復活入場前收乾淨
         if (e && (e._f6Off || e._fatal)) this._f6Reset(e); else if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子;步 6:復活/重生先強制收掉死亡狀態
         if (!e || !e.sprite) return; const sp = e.sprite, bs = e.baseScale || 1, ry = (e.restY != null ? e.restY : sp.y), rx = (e.card ? e.card.x : sp.x); delay = delay || 0;
         if (e.bob) { e.bob.stop(); e.bob = null; } this._breathStop(e); this.tweens.killTweensOf(sp);
@@ -12984,10 +13257,10 @@
           if (e.phases && hpShown > 0) { const idx = Math.min(e.phases.length - 1, Math.max(0, Math.floor((1 - hpShown / e.max) * e.phases.length))); if (idx > e.phaseIdx) { e.phaseIdx = idx; this.bossTransform(e); } }   // 👑 魔王:血量過門檻→變身下一屬(hp>0 才變,致命一擊不再噴變身)
           const hpT = Math.max(0, Math.min(1, hpShown / e.max)), cur = (e.hpRatio == null ? hpT : e.hpRatio);   // ⚠️原名 tr 會 shadow 全域 i18n tr(),已改名 hpT
           if (Math.abs(cur - hpT) > 0.004) {
-            if (hpT < cur) e.hpLag = cur;                                   // 受傷:白拖尾起點=舊血量
+            if (hpT < cur) e.hpLag = HIT2 ? Math.min(1, Math.max(cur, e.hpLag == null ? cur : e.hpLag)) : cur;   // 受傷:白拖尾起點=舊血量(受擊反應 v50:連打不重設,保留這一串最早的血量)
             if (e.hpTw) e.hpTw.stop(); if (e.hpLagTw) e.hpLagTw.stop();
             e.hpTw = this.tweens.add({ targets: e, hpRatio: hpT, duration: 300, ease: 'Quart.out', onUpdate: () => this.drawHpBar(e) });           // 紅血快速到位
-            e.hpLagTw = this.tweens.add({ targets: e, hpLag: hpT, duration: 620, delay: 170, ease: 'Quad.in', onUpdate: () => this.drawHpBar(e) });   // 白拖尾停一下再追上→看得到扣多少
+            e.hpLagTw = this.tweens.add({ targets: e, hpLag: hpT, duration: HIT2 ? HR.LAG.ms : 620, delay: HIT2 ? HR.LAG.hold : 170, ease: 'Quad.in', onUpdate: () => this.drawHpBar(e) });   // 白拖尾停一下再追上→看得到扣多少(受擊反應 v50:最後一次扣血後停 250ms、300ms 收完)
           } else { e.hpRatio = hpT; e.hpLag = hpT; this.drawHpBar(e); }
           if (e.turnTx) {
             if (e._tmHold != null && this.time.now >= e._tmHoldUntil) e._tmHold = null;
@@ -13076,7 +13349,7 @@
       }
       // 敵人受擊擊退:後退(上移+縮小)→ 停頓 → 慢慢回到原位
       knockEnemy(e) {
-        if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子
+        if (e && e._hr) this._hrCalm(e); if (e && e._fxSt) this._fxStateCut(e);   // 步 4 共用鉤子(受擊反應:別的演出接手,反應 90ms 收掉)
         if (!e || !e.sprite) return; const sp = e.sprite, ry = (e.restY != null ? e.restY : sp.y), bs = e.baseScale || 1;
         if (e.bob) { e.bob.stop(); e.bob = null; }                       // 暫停上下浮動,避免和擊退 y 衝突
         this._breathStop(e);                                             // 🫁 受擊也暫停呼吸(擊退同樣動 scale,不停會打架);knockTw 完成後 refreshBob 會恢復
