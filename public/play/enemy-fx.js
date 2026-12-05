@@ -125,16 +125,101 @@
     STEPS.forEach(k => { if (flags && flags[k]) (ASSETS[k] || []).forEach(a => { if (!seen[a.key]) { seen[a.key] = 1; out.push(a); } }); });
     return out;
   }
+  // ── 2026-12-05 只載本場用得到的敵技圖(大毛「好,只載當下」;QA 發現 3:改前第一場一次載 48 張約 3MB)──
+  // 依「這一場實際會出現的機制怪」決定,不是依城:串場的別屬怪(例:風城、雷城裡的哥布林)照樣算進去。怪種判定順序同 EnemyCore.initMech。
+  // 表情氣泡(s7)是五種怪共用,有任一種就載;鬥氣(s8)只有火酋長、風賊鴨用圖(土/雷/水的鬥氣是程式畫的);土城護盾環的蒸氣借火/水那張(沒載會改用程式畫的煙,跟改前不同)。
+  // 額外的圖只在「改前也會載」時才載(從 assetsFor(flags) 裡挑),所以開關組合與改前一致。
+  const KIND_STEP = { fire: 's2', earth: 's3', water: 's4', thunder: 's5', wind: 's6' };
+  const KIND_EXTRA = { fire: ['fx_en_aura_fire8'], wind: ['fx_en_aura_wind8'], earth: ['fx_en_steam_hiss8'] };
+  function kindsOf(list, core) {
+    const out = [];
+    if (!core) return out;
+    (list || []).forEach(e => {
+      if (!e) return;
+      let k = null;
+      try { k = core.classify(e) ? 'fire' : core.classifyDuck(e) ? 'wind' : core.classifyIron(e) ? 'thunder' : core.classifyRock(e) ? 'earth' : core.classifyHealer(e) ? 'water' : null; } catch (x) { k = null; }
+      if (k && out.indexOf(k) < 0) out.push(k);
+    });
+    return out;
+  }
+  function assetsForKinds(flags, kinds) {
+    const want = {};
+    (kinds || []).forEach(k => {
+      const st = KIND_STEP[k];
+      if (!st || !flags || !flags[st]) return;
+      (ASSETS[st] || []).forEach(a => { want[a.key] = 1; });
+      if (flags.s7) ASSETS.s7.forEach(a => { want[a.key] = 1; });
+      (KIND_EXTRA[k] || []).forEach(key => { want[key] = 1; });
+    });
+    return assetsFor(flags).filter(a => want[a.key]);
+  }
+  // 跟我方特效同一個檔(同網址)的 6 張:改前用不同 key 各下載一次。現在敵技這份借用我方那張(我方已載→直接借;我方同批已排隊→等它載好再借)。
+  // 我方沒有要載(隊伍沒這屬性)→ 照改前用敵技自己的 key 載,不替我方建那個 key(否則我方 _fxK 會從程式畫替代圖變成真圖,畫面跟改前不同;verifier 12-05 指出)。
+  const SHARE = { fx_en_earth_smash16: 'fx_earth_smash16', fx_en_earth_rock_1: 'fx_earth_rock_1', fx_en_earth_rock_2: 'fx_earth_rock_2', fx_en_earth_rock_3: 'fx_earth_rock_3', fx_en_wind_leaf_1: 'fx_wind_leaf_1', fx_en_wind_leaf_2: 'fx_wind_leaf_2' };
+  function shareKey(a) {
+    const s = SHARE[a.key];
+    if (!s) return null;
+    let url = 'art/fx/' + s + '.webp';
+    try { if (typeof FxArt !== 'undefined' && FxArt.path) url = FxArt.path(s); } catch (e) { }
+    return url === a.url ? s : null;   // 我方對照表若把這張換成別的檔 → 不借,照舊自己載
+  }
+  function shareAlias(scene, a, s) {
+    try {
+      if (scene.textures.exists(a.key)) return true;
+      if (!scene.textures.exists(s)) return false;
+      const img = scene.textures.get(s).getSourceImage();
+      if (typeof HTMLImageElement === 'undefined' || !(img instanceof HTMLImageElement)) return false;   // 我方那張是程式畫的替代版 → 不借
+      if (a.frame) scene.textures.addSpriteSheet(a.key, img, { frameWidth: a.frame[0], frameHeight: a.frame[1] });
+      else scene.textures.addImage(a.key, img);
+      return scene.textures.exists(a.key);
+    } catch (e) { return false; }
+  }
+  function shareLoad(scene, a) {
+    try {
+      const s = shareKey(a);
+      if (!s || !scene.load || !scene.load.once || !scene.textures.get) return null;
+      if (shareAlias(scene, a, s)) return 'alias';
+      if (scene.textures.exists(s)) return null;
+      const t = a.frame ? 'spritesheet' : 'image', L = scene.load;
+      const inSet = q => { try { return !!(q && q.entries && q.entries.some(f => f && f.key === s && f.type === t)); } catch (e) { return false; } };
+      if (!(inSet(L.list) || inSet(L.inflight) || inSet(L.queue))) return null;   // 我方沒排 → 照舊自己載
+      // 🩹12-05 大毛「3 好」:我方那份下載失敗(只發 loaderror、不發 filecomplete)→ 敵技改用自己的 key 再載一次,不讓這場一直缺圖
+      const onErr = f => {
+        if (!f || f.key !== s || f.type !== t) return;
+        try { L.off('loaderror', onErr); } catch (e) { }
+        try {
+          if (scene.textures.exists(a.key)) return;
+          if (a.frame) L.spritesheet(a.key, a.url, { frameWidth: a.frame[0], frameHeight: a.frame[1] });
+          else L.image(a.key, a.url);
+          if (L.isLoading && !L.isLoading()) L.start();
+        } catch (e) { }
+      };
+      L.on('loaderror', onErr);
+      L.once('filecomplete-' + t + '-' + s, () => { try { L.off('loaderror', onErr); } catch (e) { } shareAlias(scene, a, s); });
+      return 'load';
+    } catch (e) { return null; }
+  }
   // scene.load 的薄包裝;全關或清單空時一個 load 都不呼叫。回傳實際排入的數量。
-  function preload(scene, flags) {
-    const list = assetsFor(flags); let n = 0;
+  // opts(2026-12-05,只有遊戲端帶;不帶＝舊行為):kinds＝只載這幾種怪的圖;share＝上面那 6 張借我方那份。
+  function preload(scene, flags, opts) {
+    const list = (opts && opts.kinds) ? assetsForKinds(flags, opts.kinds) : assetsFor(flags); let n = 0;
     list.forEach(a => {
       if (scene.textures && scene.textures.exists(a.key)) return;
+      if (opts && opts.share) { const r = shareLoad(scene, a); if (r === 'alias') return; if (r === 'load') { n++; return; } }
       if (a.frame) scene.load.spritesheet(a.key, a.url, { frameWidth: a.frame[0], frameHeight: a.frame[1] });
       else scene.load.image(a.key, a.url);
       n++;
     });
     return n;
+  }
+  // 保險:戰鬥中才出現、開戰時沒算到的怪種 → 背景補載。載好之前,各城既有的「缺圖→改演舊演出」退路接手(不卡住、不報錯、不鎖操作)。
+  function ensure(scene, flags, kinds) {
+    try {
+      if (!scene || !scene.load || !kinds || !kinds.length) return 0;
+      const n = preload(scene, flags, { kinds, share: true });
+      if (n && scene.load.isLoading && !scene.load.isLoading()) scene.load.start();
+      return n;
+    } catch (e) { return 0; }
   }
 
   // ── 常數(樣品逐字照抄;參數表 1.0.1、1.1.2) ─────────────────────────────
@@ -5332,7 +5417,7 @@
   /*EFX-RT-END*/
 
   return {
-    STEPS, allOff, parseFlags, anyOn, guard, ASSETS, assetsFor, preload,
+    STEPS, allOff, parseFlags, anyOn, guard, ASSETS, assetsFor, preload, kindsOf, assetsForKinds, ensure, SHARE,
     WATER, waterReady, waterRun, waterDrop, waterFail, waterRageDelay, waterTurn, waterLaunch, waterAttackVis,
     WIND, windReady, windRun, windDrop, windFail, windLock, windReserve, windSlotActive, windLaunch, windAttackVis, windImpact, windMutePlan,
     THUNDER, thunderReady, thunderBadge, thunderRun, thunderDrop, thunderFail, thunderShock, thunderShockText,

@@ -81,16 +81,16 @@
 
 <body>
   <div id="game"></div>
-  <!-- 2026-11-19 快取版本號(大毛拍板):自家 js 一律帶 ?v=;js 線上 max-age=4 小時且 Cloudflare 邊緣快取,換查詢字串才會拿新檔。【上線時:只要任何程式檔有變,把本檔所有「v=20261205a」與下一行 NB_ASSET_V 一起換新】格式 YYYYMMDD+英文小寫序號(同日第二次上線 b、c…);phaser.min.js 等第三方檔不加 -->
-  <script>window.NB_ASSET_V = '20261205a';</script>
-  <script src="i18n.js?v=20261205a"></script><!-- 多語(tr()/getLang/setLang):中文原文=key,查無回原文;要在所有遊戲腳本之前載 -->
-<script src="battle-core.js?v=20261205a"></script>
-<script src="battle-vfx.js?v=20261205a"></script>
-  <script src="round-core.js?v=20261205a"></script><!-- 🆕2026-11-06 三輪(階段(a)前端):塊池/怪倍率共用核心;只定義全域 RoundCore、無副作用;接線全在 ROUNDS 開關(?rounds=1 / localStorage nb_rounds=1)後,預設關 -->
-  <script src="enemy-core.js?v=20261205a"></script><!-- 🆕2026-11-06 P2:敵人機制核心(遊戲與 sim 共用);只定義全域 EnemyCore、無副作用;接線全在 NEWMECH 開關(?newmech=1 / localStorage nb_newmech=1)後,預設關 -->
-  <script src="enemy-fx.js?v=20261205a"></script><!-- 🆕2026-11-24 敵技演出 EFX:開關解析＋定位純計算(只定義全域 EnemyFX、無副作用);火城(步 2)預設開、其他步預設關,?efx=0 全關＝舊演出(2026-11-27;規格 spec-enemy-skill-fx.md) -->
-  <script src="fx-art.js?v=20261205a"></script><!-- 🆕2026-11-24 我方招式能量圖換無邊框版:貼圖 key→檔名對照表(全域 FxArt);?fxart=old 整批退回舊檔,刪表上一列=單張退回 -->
-  <script src="data-stages.js?v=20261205a"></script>
+  <!-- 2026-11-19 快取版本號(大毛拍板):自家 js 一律帶 ?v=;js 線上 max-age=4 小時且 Cloudflare 邊緣快取,換查詢字串才會拿新檔。【上線時:只要任何程式檔有變,把本檔所有「v=20261205b」與下一行 NB_ASSET_V 一起換新】格式 YYYYMMDD+英文小寫序號(同日第二次上線 b、c…);phaser.min.js 等第三方檔不加 -->
+  <script>window.NB_ASSET_V = '20261205b';</script>
+  <script src="i18n.js?v=20261205b"></script><!-- 多語(tr()/getLang/setLang):中文原文=key,查無回原文;要在所有遊戲腳本之前載 -->
+<script src="battle-core.js?v=20261205b"></script>
+<script src="battle-vfx.js?v=20261205b"></script>
+  <script src="round-core.js?v=20261205b"></script><!-- 🆕2026-11-06 三輪(階段(a)前端):塊池/怪倍率共用核心;只定義全域 RoundCore、無副作用;接線全在 ROUNDS 開關(?rounds=1 / localStorage nb_rounds=1)後,預設關 -->
+  <script src="enemy-core.js?v=20261205b"></script><!-- 🆕2026-11-06 P2:敵人機制核心(遊戲與 sim 共用);只定義全域 EnemyCore、無副作用;接線全在 NEWMECH 開關(?newmech=1 / localStorage nb_newmech=1)後,預設關 -->
+  <script src="enemy-fx.js?v=20261205b"></script><!-- 🆕2026-11-24 敵技演出 EFX:開關解析＋定位純計算(只定義全域 EnemyFX、無副作用);火城(步 2)預設開、其他步預設關,?efx=0 全關＝舊演出(2026-11-27;規格 spec-enemy-skill-fx.md) -->
+  <script src="fx-art.js?v=20261205b"></script><!-- 🆕2026-11-24 我方招式能量圖換無邊框版:貼圖 key→檔名對照表(全域 FxArt);?fxart=old 整批退回舊檔,刪表上一列=單張退回 -->
+  <script src="data-stages.js?v=20261205b"></script>
   <script>
     /* ===== 純邏輯(N/EL/SHAPES/CONFIG/computeClears/種子亂數 等戰鬥核心已抽到 battle-core.js,瀏覽器當共用全域)===== */
     const KEYS = ['fire', 'wind', 'thunder', 'earth', 'water'];
@@ -121,8 +121,8 @@
     }
     const NEWMECH = (() => { try { if (typeof EnemyCore === 'undefined') return false; if (ENC) return true; const m = /[?&]newmech=([^&#]*)/.exec(location.search); if (m) return m[1] === '1'; return localStorage.getItem('nb_newmech') === '1'; } catch (e) { return false; } })();
     const JEWEL_CORE_EL_ART_READY = true;   // 🆕2026-11-09 寶玉核心格五屬各一張美術(art/ui/jewel_core_<el>.webp,需求見 docs/art-request-jewel-core.md)到貨後改 true;false=只載灰階 jewel_core.webp 依屬性 tint
-    // 2026-11-23 水城「孤身暴怒與魔王當場復活」網址開關(2026-12-04 大毛定:改預設開)。不帶參數＝開;?lonely=0＝關(＝改預設開以前、不帶參數時的舊行為);?solo=開場就單獨的補師也發狂(2026-12-05 大毛「全部都開」:改預設開;?solo=0＝關＝改前預設;lonely=0 時無作用)。核心 TUNING 預設值不改(模擬器照用 1)
-    try { if (typeof EnemyCore !== 'undefined' && EnemyCore.TUNING) { EnemyCore.TUNING.HEAL_LONELY = /[?&]lonely=0(&|#|$)/.test(location.search) ? 0 : 1; EnemyCore.TUNING.LONELY_SOLO = /[?&]solo=0(&|#|$)/.test(location.search) ? 0 : 1; } } catch (e) { }
+    // 2026-11-23 水城「孤身暴怒與魔王當場復活」網址開關(2026-12-04 大毛定:改預設開)。不帶參數＝開;?lonely=0＝關(＝改預設開以前、不帶參數時的舊行為);?solo=開場就單獨的補師也發狂(2026-12-05 大毛「全部都開」曾改預設開;同日 QA 測出中級一下約 44% 血,大毛「好,改回預設」→ 預設關,只有 ?solo=1 才開;lonely=0 時無作用)。核心 TUNING 預設值不改(模擬器照用 1)
+    try { if (typeof EnemyCore !== 'undefined' && EnemyCore.TUNING) { EnemyCore.TUNING.HEAL_LONELY = /[?&]lonely=0(&|#|$)/.test(location.search) ? 0 : 1; EnemyCore.TUNING.LONELY_SOLO = /[?&]solo=1(&|#|$)/.test(location.search) ? 1 : 0; } } catch (e) { }
     const SK2 = !/[?&]sk2=0(&|#|$)/.test(location.search);   // 土城/風城骷髏(2026-12-05 大毛「全部都開」:改預設開;?sk2=0＝關＝改前預設)。敵技演出 efx 3/6 開著時由新倒數圖示接手(_ecRockBadge/_ecWindBadge 成功就不走 SK2 沙漏)
     const EC_SCRATCH_HP = 1e12;   // 核心的玩家血量只當 scratch(遊戲自己的 playerHP/護甲/迴避/黑熊/鮭魚才是真相),避免核心內部 damagePlayer 自己死/自己擋/自己復活
     const EC_BOSS_STAR = { baby: 1, beginner: 2, normal: 3, advanced: 4, super: 4, hell: 4 };   // 【預設】現行 spawnStage 資料沒有 star 欄位(tier 是美術階、魔王 tier 0/2/3 不一致)→ 魔王星階照遭遇表 ENCOUNTER_DEFAULT 的 bossSlot(入門1★…上級↑4★);非魔王哥布林 star=tier(1~3)
@@ -4343,6 +4343,7 @@
         if (this.enemyLab) { for (const el in MONSTER_IMG) if (!this.textures.exists('mon_' + el)) this.load.image('mon_' + el, MONSTER_IMG[el]); for (const k in ENEMY_IMG) if (!this.textures.exists(k)) this.load.image(k, ENEMY_IMG[k]); _loadCardArt(this, ['c38']); }   // 敵技實驗室=全載;🔩補載雷鐵機人(c38)卡圖給「分層鐵塊」demo 借圖用(比照 thunder 城 2354 行)
         else {
           const _els = new Set(), _cids = new Set(), _ens = []; const _nSt = (this.stagesEff || []).length; for (let _si = 0; _si < _nSt; _si++) { if (this.stagesEff[_si] && this.stagesEff[_si].bonus) continue; const _rawSi = (this._bonusStagePos && _si >= this._bonusStagePos) ? _si - 1 : _si; try { (this._encOn ? this._encEnemies(_rawSi) : spawnStage(this.dungeonId, this.diff.key, _rawSi, this.moneyDay)).forEach(e => { _ens.push(e); _els.add(e.el); if (e.cardId) _cids.add(e.cardId); if (e.phases) e.phases.forEach(ph => _els.add(ph.el)); }); } catch (_e) { } }
+          this._efxKinds = (this._nm && EFX.s1) ? EnemyFX.kindsOf(_ens, EnemyCore) : [];   // 🆕2026-12-05 本場全部波次(含串場別屬怪、遭遇表除錯注入)有哪幾種機制怪 → 下面敵技演出只載這幾種的圖(大毛「只載當下」);五屬城以外(新手教學/序章/每日/塔)沒有敵技演出 → 空
           if (this._nm) { this._mechGuestPre(_ens); const _bz = this._bonus || []; [['mech_rare_flee', /^c7[1-3]$/], ['mech_rare_shrink', /^c7[4-6]$/]].forEach(([k, re]) => { if (MECH_ART_READY[k] && _bz.some(id => re.test(id || ''))) { const im = new Image(); im.src = mechImgSrc(k); } }); }   // 2026-11-20 晚:驚喜關銀/金怪字卡圖預載   // 🆕2026-11-20 串場怪字卡圖:只預熱本場陣容裡「他城機制怪」實際會跳的字卡(本城那組 init 已預熱)
           _cids.forEach(id => _loadCardArt(this, [id]));   // 🆕載本關敵人指定的 cardId(風城跨屬護衛補師c57/哥布林c41/方塊怪c70 等,_loadCardArt 含 _e/_e2 進化圖)   // 只載本關屬性:用 spawnStage 產「真敵人」收集元素(涵蓋上級↑懲罰屬 pun + 魔王階段變身),與 spawnEnemies 完全對齊→動態屬不再漏載變 emoji;原無腦全載 50 檔~5.2MB 大砍;🆕bonus 槽跳過+其後索引 -1 校正(比照 spawnEnemies 的 _si 換算,避免漏載真正 S3+ 的屬性)
           _els.forEach(el => { if (MONSTER_IMG[el] && !this.textures.exists('mon_' + el)) this.load.image('mon_' + el, MONSTER_IMG[el]); _CLS.forEach(c => { const k = c + '_' + el; if (ENEMY_IMG[k] && !this.textures.exists(k)) this.load.image(k, ENEMY_IMG[k]); }); });
@@ -4355,7 +4356,7 @@
         if (this._nm && this._encOn && (this._encPlan || []).some(l => (l || []).some(m => m && m.mon === 'jewel'))) { if (!this.textures.exists('ui_jewel_core')) this.load.image('ui_jewel_core', 'art/ui/jewel_core.webp'); if (JEWEL_CORE_EL_ART_READY) ['fire', 'water', 'thunder', 'earth', 'wind'].forEach(el => { const k = 'jewel_core_' + el; if (!this.textures.exists(k)) this.load.image(k, 'art/ui/' + k + '.webp'); }); }   // 🆕2026-11-09 寶玉怪:陣容(_encPlan)裡有寶玉怪才載核心格圖(灰階 jewel_core 依屬 tint;五屬各一張美術到貨後把 JEWEL_CORE_EL_ART_READY 改 true,drawCoreCell 有檔就用)。c61~65 各階卡圖由上面 _cids 掃描 _loadCardArt 載(EVO3_CARDS 含 _e/_e2/_e3)
         if (this._nmR) { if (this.moneyDay || (this._bonus || []).some(id => id === 'c74' || id === 'c75' || id === 'c76')) _loadCardArt(this, ['c74', 'c75', 'c76']); [['ui_coin', 'res_coin'], ['icon_lvdown', 'icon_lvdown'], ['icon_hourglass', 'icon_hourglass']].forEach(([k, f]) => { if (!this.textures.exists(k)) this.load.image(k, 'art/ui/' + f + '.webp'); }); }   // 🆕2026-11-09 稀有怪(NEWMECH):金錢怪縮小鏈 c76→c75→c74 預載 + 金幣/降級符號/沙漏圖示
         if (FX2.s2) this._f2Preload();   // 步 2:依我方隊伍屬性載子彈圖
-        if (EFX.s1) { try { EnemyFX.preload(this, EFX); } catch (er) { console.error('[EFX] preload', er); } }   // 🆕敵技演出:開著的步才載圖(全關時一個 load 都不呼叫;步 1a 清單為空)
+        if (EFX.s1) { try { if (this.enemyLab || this.hitLab || this.f2lab) EnemyFX.preload(this, EFX); else EnemyFX.preload(this, EFX, { kinds: this._efxKinds || [], share: true }); } catch (er) { console.error('[EFX] preload', er); } }   // 🆕敵技演出:開著的步才載圖(全關時一個 load 都不呼叫;步 1a 清單為空)。2026-12-05 改:只載本場會出現的怪種(_efxKinds)用得到的圖,跟我方同檔的 6 張借我方那份;實驗室照舊全載
         if (this.tut) _loadCardArt(this, ['c67']);   // 🆕2026-08-26b 教學 b 敵改水方塊怪(tutEnemies 給 cardId:'c67'):tutorial 不走上面 spawnStage 的 _cids 掃描(固定敵組非真關卡),要在此補載,否則 enemyTexKey 找不到圖退回 emoji
         if (this.tut && !this.textures.exists('tut17')) this.load.image('tut17', tutImgSrc('17_graduate'));   // 🆕2026-11-04 教學完成面板插圖(~50KB;檔缺→載入失敗靜默,showTutComplete 查 textures.exists 退純文字版)
         if (this.counterTeach) _loadElSvgs(this);   // 🩹序章弱點徽章要用元素 SVG icon(el_<el>)
@@ -12220,6 +12221,7 @@
       }
       _ecAfterSpawn() {   // 新一關敵人建好後:沙漏圖示;酋長的集氣球要等進場演出完才現身(_ecOrbSync 擋 this.dive)
         if (!this._nm || !this._ec) return;
+        if (EFX.s1) { try { const _nk = EnemyFX.kindsOf(this.enemies, EnemyCore).filter(k => (this._efxKinds || []).indexOf(k) < 0); if (_nk.length) { this._efxKinds = (this._efxKinds || []).concat(_nk); EnemyFX.ensure(this, EFX, _nk); } } catch (er) { } }   // 🆕2026-12-05 保險:這一波出現開戰時沒算到的怪種 → 背景補載它的敵技圖;載好前各城「缺圖→舊演出」退路接手(正常情況開戰時都已算到,這行不做事)
         if (this._ironSkLoop) { this._ironSkLoop.remove(false); this._ironSkLoop = null; }   // 2026-11-19 鐵機人懲罰致死預警:本關有會懲罰的鐵機人(2★↑)才輪詢(每 300ms)
         if (this.enemies.some(e => (e._i && e._i.rule >= 2) || (SK2 && (e._r || e._d)) || (EFX.s3 && e._r) || (EFX.s6 && e._d))) this._ironSkLoop = this.time.addEvent({ delay: 300, loop: true, callback: () => this._ecIronSkTick() });
         this.enemies.forEach(e => { if (e._g || (EFX.s3 && e._r) || (EFX.s5 && e._i) || (EFX.s6 && e._d) || (EFX.s4 && e._h)) this._ecGlass(e, false); if (e._g && e._g.rule === 4) this._ecChiefArt(e, !!e._g.skull); });   // 🆕2026-11-09 開場首次 rollCD 的事件不經 _ecPlay(initMech 回傳被丟),酋長燃起版在這裡依核心狀態補換(驗收員抓到:第一輪蓄力顯示平氣版)
@@ -14122,7 +14124,7 @@
           const el = document.createElement('div'); el.textContent = msg;
           el.style.cssText = 'box-sizing:border-box;max-width:' + (W - 24) + 'px;padding:12px 22px;border-radius:16px;background:#ffffff;color:' + UI().ink + ';border:2px solid #d9dde2;font:bold 22px/1.3 ' + EMOJIFONT + ';text-align:center;white-space:pre-line;box-shadow:0 6px 16px rgba(0,0,0,.35);pointer-events:none;user-select:none;';
           const bandTop = 84 + 342 + 84, bandBot = H - 60;   // 第二張卡底(bGacha: cTop+342+84)~導覽列頂;H>=640 → 帶高>=70px 容得下單行
-          const dom = this.add.dom(CX, Math.round((bandTop + bandBot) / 2), el).setDepth(40);
+          const dom = this.add.dom(CX, Math.round((bandTop + bandBot) / 2), el).setDepth(40); dom.pointerEvents = 'none';   // 🩹2026-12-05 大毛「1 修」:Phaser 每次畫都把根節點 pointerEvents 蓋成 dom.pointerEvents(預設 auto),上面 cssText 的 none 沒用 → 設在物件上才真的點穿(同免費十連手指)
           const rec = { dom: dom, t: 0 };
           rec.t = setTimeout(() => { try { dom.destroy(); } catch (e) { } if (this._gdToast === rec) this._gdToast = null; }, 2200);
           this._gdToast = rec;
@@ -15190,7 +15192,8 @@
         const el = document.createElement('div');
         el.textContent = '👆';
         el.style.cssText = 'font-size:36px;line-height:1;width:44px;height:44px;display:flex;align-items:center;justify-content:center;pointer-events:none;user-select:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));';
-        const dom = this.add.dom(bx, by + 34, el).setDepth(20);   // add.dom 以中心定位;depth 20 > 十連鈕的 6
+        const dom = this.add.dom(bx, by + 34, el).setDepth(20); dom.pointerEvents = 'auto'; el.style.cursor = 'pointer';   // add.dom 以中心定位;depth 20 > 十連鈕的 6。🩹2026-12-05 Phaser 每次畫 DOM 物件都把根節點 style.pointerEvents 蓋成 dom.pointerEvents,上面 cssText 的 none 沒用 → 手指外框壓住鈕下緣那條吃掉點擊(大毛:「應該是那根指示的手指擋到了」)。大毛「2 好」:改成點手指本身也等於按免費十連(跟鈕同一個 _doFreePull,它自己有重入鎖)
+        el.addEventListener('click', () => { if (!this.gachaResult && !this._summon) this._doFreePull(); });
         if (this._tabDom) this._tabDom.push(dom);   // 併入本頁 DOM→rebuild 一起清掉(tween 也隨之停)
         this.tweens.add({ targets: dom, y: by + 22, duration: 620, yoyo: true, repeat: -1, ease: 'Sine.inOut' });   // 上下擺動:指尖會蓋到鈕下緣,現在是壓在鈕「上面」不再被切
       }
