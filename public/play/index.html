@@ -81,16 +81,16 @@
 
 <body>
   <div id="game"></div>
-  <!-- 2026-11-19 快取版本號(大毛拍板):自家 js 一律帶 ?v=;js 線上 max-age=4 小時且 Cloudflare 邊緣快取,換查詢字串才會拿新檔。【上線時:只要任何程式檔有變,把本檔所有「v=20261205d」與下一行 NB_ASSET_V 一起換新】格式 YYYYMMDD+英文小寫序號(同日第二次上線 b、c…);phaser.min.js 等第三方檔不加 -->
-  <script>window.NB_ASSET_V = '20261205d';</script>
-  <script src="i18n.js?v=20261205d"></script><!-- 多語(tr()/getLang/setLang):中文原文=key,查無回原文;要在所有遊戲腳本之前載 -->
-<script src="battle-core.js?v=20261205d"></script>
-<script src="battle-vfx.js?v=20261205d"></script>
-  <script src="round-core.js?v=20261205d"></script><!-- 🆕2026-11-06 三輪(階段(a)前端):塊池/怪倍率共用核心;只定義全域 RoundCore、無副作用;接線全在 ROUNDS 開關(?rounds=1 / localStorage nb_rounds=1)後,預設關 -->
-  <script src="enemy-core.js?v=20261205d"></script><!-- 🆕2026-11-06 P2:敵人機制核心(遊戲與 sim 共用);只定義全域 EnemyCore、無副作用;接線全在 NEWMECH 開關(?newmech=1 / localStorage nb_newmech=1)後,預設關 -->
-  <script src="enemy-fx.js?v=20261205d"></script><!-- 🆕2026-11-24 敵技演出 EFX:開關解析＋定位純計算(只定義全域 EnemyFX、無副作用);火城(步 2)預設開、其他步預設關,?efx=0 全關＝舊演出(2026-11-27;規格 spec-enemy-skill-fx.md) -->
-  <script src="fx-art.js?v=20261205d"></script><!-- 🆕2026-11-24 我方招式能量圖換無邊框版:貼圖 key→檔名對照表(全域 FxArt);?fxart=old 整批退回舊檔,刪表上一列=單張退回 -->
-  <script src="data-stages.js?v=20261205d"></script>
+  <!-- 2026-11-19 快取版本號(大毛拍板):自家 js 一律帶 ?v=;js 線上 max-age=4 小時且 Cloudflare 邊緣快取,換查詢字串才會拿新檔。【上線時:只要任何程式檔有變,把本檔所有「v=20261206a」與下一行 NB_ASSET_V 一起換新】格式 YYYYMMDD+英文小寫序號(同日第二次上線 b、c…);phaser.min.js 等第三方檔不加 -->
+  <script>window.NB_ASSET_V = '20261206a';</script>
+  <script src="i18n.js?v=20261206a"></script><!-- 多語(tr()/getLang/setLang):中文原文=key,查無回原文;要在所有遊戲腳本之前載 -->
+<script src="battle-core.js?v=20261206a"></script>
+<script src="battle-vfx.js?v=20261206a"></script>
+  <script src="round-core.js?v=20261206a"></script><!-- 🆕2026-11-06 三輪(階段(a)前端):塊池/怪倍率共用核心;只定義全域 RoundCore、無副作用;接線全在 ROUNDS 開關(?rounds=1 / localStorage nb_rounds=1)後,預設關 -->
+  <script src="enemy-core.js?v=20261206a"></script><!-- 🆕2026-11-06 P2:敵人機制核心(遊戲與 sim 共用);只定義全域 EnemyCore、無副作用;接線全在 NEWMECH 開關(?newmech=1 / localStorage nb_newmech=1)後,預設關 -->
+  <script src="enemy-fx.js?v=20261206a"></script><!-- 🆕2026-11-24 敵技演出 EFX:開關解析＋定位純計算(只定義全域 EnemyFX、無副作用);火城(步 2)預設開、其他步預設關,?efx=0 全關＝舊演出(2026-11-27;規格 spec-enemy-skill-fx.md) -->
+  <script src="fx-art.js?v=20261206a"></script><!-- 🆕2026-11-24 我方招式能量圖換無邊框版:貼圖 key→檔名對照表(全域 FxArt);?fxart=old 整批退回舊檔,刪表上一列=單張退回 -->
+  <script src="data-stages.js?v=20261206a"></script>
   <script>
     /* ===== 純邏輯(N/EL/SHAPES/CONFIG/computeClears/種子亂數 等戰鬥核心已抽到 battle-core.js,瀏覽器當共用全域)===== */
     const KEYS = ['fire', 'wind', 'thunder', 'earth', 'water'];
@@ -8279,7 +8279,7 @@
         let cell = this.pointerToCell(p.x, p.y - DRAG_LIFT);
         if (cell && this.drag.kind === 'wild') cell = { r: Math.floor(cell.r / 3) * 3, c: Math.floor(cell.c / 3) * 3 };   // 🃏萬用塊:落點吸附「整宮」左上角→不可能斜跨四個宮而一個都沒填滿(所見即所得)
         if (!cell) { this.drag.prev.setVisible(false); this.drag._lastCell = null; this._hotKey = ''; this._clearHotFX(); this._clearCounterPreview(); return; }   // 拖出盤面→預告光效+相剋預覽一併收掉
-        { const ck = cell.r + ',' + cell.c; if (this.drag._lastCell !== ck) { this.drag._lastCell = ck; if (!(SFX.isMuted && SFX.isMuted())) try { this.sound.play('place_align', { volume: 0.5 }); } catch (e) { } this._dmgPreview(this._prospectiveDmg(cell)); } }   // 對準到新格→播「對準」音;🆕HP條傷害預覽只在「錨格真的變了」時重算(效能memoize),用實際結算管線模擬這個落點放下去的真實傷害
+        { const ck = cell.r + ',' + cell.c; if (this.drag._lastCell !== ck) { this.drag._lastCell = ck; if (!(SFX.isMuted && SFX.isMuted())) try { this.sound.play('place_align', { volume: 0.5 * SFX.sfxVol() / 0.8 }); } catch (e) { } this._dmgPreview(this._prospectiveDmg(cell)); } }   // 對準到新格→播「對準」音;🆕HP條傷害預覽只在「錨格真的變了」時重算(效能memoize),用實際結算管線模擬這個落點放下去的真實傷害
         let tx = p.x - CS / 2, ty = p.y - DRAG_LIFT - CS / 2;   // lerp 目標=手指連續位置(不貼齊格)→ 方塊滑順跟手、缺口大就追得快、接近減速=先快再慢(Woodoku 感);落點格線仍由 cell(貼齊)畫
         if (this.drag.kind === 'wild') { const a0 = this.cellCenter(cell.r, cell.c); tx = a0.x - CS / 2; ty = a0.y - CS / 2; }   // 🃏萬用塊:預覽也貼齊該宮,讓玩家清楚看到「要蓋掉的是這一宮」
         this.drag.tx = tx; this.drag.ty = ty;
@@ -8478,7 +8478,7 @@
       }
       // 共用:放塊後處理(消除→燒傷→敵推進→補塊→卡死檢查)
       afterAction(fromBlock) {
-        if (!(SFX.isMuted && SFX.isMuted()) && this.cache.audio.exists('place_drop')) try { this.sound.play('place_drop', { volume: 0.7 }); } catch (e) { } else SFX.place();   // 放塊落下音(mp3;無檔則退回程序化音)
+        if (!(SFX.isMuted && SFX.isMuted()) && this.cache.audio.exists('place_drop')) try { this.sound.play('place_drop', { volume: 0.7 * SFX.sfxVol() / 0.8 }); } catch (e) { } else SFX.place();   // 放塊落下音(mp3;無檔則退回程序化音);🆕2026-12-05 拿起換格/放下跟音效滑桿走(÷0.8=預設滑桿時音量與原本相同,同 HitSfx)
         if (this.tut) this.tutEvent('place');
         if (this.lesson) this.lessonEvent('place');
         if (!this._handCounted) { this._handCounted = true; this._runHands = (this._runHands || 0) + 1; }   // 2026-11-20 手數:放下本手第一塊就算一手(一手中途過關 hands 也≥1,後端不收 0);整手放完才清旗標→同一手不重複 +1
