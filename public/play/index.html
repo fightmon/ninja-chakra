@@ -81,16 +81,16 @@
 
 <body>
   <div id="game"></div>
-  <!-- 2026-11-19 快取版本號(大毛拍板):自家 js 一律帶 ?v=;js 線上 max-age=4 小時且 Cloudflare 邊緣快取,換查詢字串才會拿新檔。【上線時:只要任何程式檔有變,把本檔所有「v=20261205b」與下一行 NB_ASSET_V 一起換新】格式 YYYYMMDD+英文小寫序號(同日第二次上線 b、c…);phaser.min.js 等第三方檔不加 -->
-  <script>window.NB_ASSET_V = '20261205b';</script>
-  <script src="i18n.js?v=20261205b"></script><!-- 多語(tr()/getLang/setLang):中文原文=key,查無回原文;要在所有遊戲腳本之前載 -->
-<script src="battle-core.js?v=20261205b"></script>
-<script src="battle-vfx.js?v=20261205b"></script>
-  <script src="round-core.js?v=20261205b"></script><!-- 🆕2026-11-06 三輪(階段(a)前端):塊池/怪倍率共用核心;只定義全域 RoundCore、無副作用;接線全在 ROUNDS 開關(?rounds=1 / localStorage nb_rounds=1)後,預設關 -->
-  <script src="enemy-core.js?v=20261205b"></script><!-- 🆕2026-11-06 P2:敵人機制核心(遊戲與 sim 共用);只定義全域 EnemyCore、無副作用;接線全在 NEWMECH 開關(?newmech=1 / localStorage nb_newmech=1)後,預設關 -->
-  <script src="enemy-fx.js?v=20261205b"></script><!-- 🆕2026-11-24 敵技演出 EFX:開關解析＋定位純計算(只定義全域 EnemyFX、無副作用);火城(步 2)預設開、其他步預設關,?efx=0 全關＝舊演出(2026-11-27;規格 spec-enemy-skill-fx.md) -->
-  <script src="fx-art.js?v=20261205b"></script><!-- 🆕2026-11-24 我方招式能量圖換無邊框版:貼圖 key→檔名對照表(全域 FxArt);?fxart=old 整批退回舊檔,刪表上一列=單張退回 -->
-  <script src="data-stages.js?v=20261205b"></script>
+  <!-- 2026-11-19 快取版本號(大毛拍板):自家 js 一律帶 ?v=;js 線上 max-age=4 小時且 Cloudflare 邊緣快取,換查詢字串才會拿新檔。【上線時:只要任何程式檔有變,把本檔所有「v=20261205c」與下一行 NB_ASSET_V 一起換新】格式 YYYYMMDD+英文小寫序號(同日第二次上線 b、c…);phaser.min.js 等第三方檔不加 -->
+  <script>window.NB_ASSET_V = '20261205c';</script>
+  <script src="i18n.js?v=20261205c"></script><!-- 多語(tr()/getLang/setLang):中文原文=key,查無回原文;要在所有遊戲腳本之前載 -->
+<script src="battle-core.js?v=20261205c"></script>
+<script src="battle-vfx.js?v=20261205c"></script>
+  <script src="round-core.js?v=20261205c"></script><!-- 🆕2026-11-06 三輪(階段(a)前端):塊池/怪倍率共用核心;只定義全域 RoundCore、無副作用;接線全在 ROUNDS 開關(?rounds=1 / localStorage nb_rounds=1)後,預設關 -->
+  <script src="enemy-core.js?v=20261205c"></script><!-- 🆕2026-11-06 P2:敵人機制核心(遊戲與 sim 共用);只定義全域 EnemyCore、無副作用;接線全在 NEWMECH 開關(?newmech=1 / localStorage nb_newmech=1)後,預設關 -->
+  <script src="enemy-fx.js?v=20261205c"></script><!-- 🆕2026-11-24 敵技演出 EFX:開關解析＋定位純計算(只定義全域 EnemyFX、無副作用);火城(步 2)預設開、其他步預設關,?efx=0 全關＝舊演出(2026-11-27;規格 spec-enemy-skill-fx.md) -->
+  <script src="fx-art.js?v=20261205c"></script><!-- 🆕2026-11-24 我方招式能量圖換無邊框版:貼圖 key→檔名對照表(全域 FxArt);?fxart=old 整批退回舊檔,刪表上一列=單張退回 -->
+  <script src="data-stages.js?v=20261205c"></script>
   <script>
     /* ===== 純邏輯(N/EL/SHAPES/CONFIG/computeClears/種子亂數 等戰鬥核心已抽到 battle-core.js,瀏覽器當共用全域)===== */
     const KEYS = ['fire', 'wind', 'thunder', 'earth', 'water'];
@@ -307,6 +307,55 @@
         win() { sfx(() => [523, 659, 784, 1047].forEach((f, i) => T(f, 0.22, { type: 'triangle', gain: 0.13, delay: i * 0.12 }))); },
         lose() { sfx(() => [440, 330, 247, 196].forEach((f, i) => T(f, 0.3, { type: 'sawtooth', gain: 0.11, delay: i * 0.14 }))); },
         button() { sfx(() => T(660, 0.04, { type: 'square', gain: 0.05 })); },
+      };
+    })();
+    // ===== 🆕2026-12-05 戰鬥聲音 v2(大毛在手感樣品 feel-lab 第 65 版選定):受擊輕/中/重/擊殺=「C 咻爆」、屬塊成長短音、方塊上卡小嗶 =====
+    // 退回:網址 ?sfx2=0 → 整包回到改前的聲音(各呼叫點走原本的 labSnd/SFX.hit/s_fall)。預設=新聲音。
+    // 中/重/擊殺=snd/s2_hit_*.wav(樣品 sfx/energy/*_C.wav 原檔);輕=即時合成(樣品 sfxLightAt+sfxLightEnergy 第 3 套)。走 Phaser 的 WebAudio context(與 labSnd 同一條、同一個解鎖)。
+    // 防吵(照樣品 params-v53):同一幀只播最重的一個(擊殺>重>中>輕);輕至少隔 30ms、中/重/擊殺後 90ms 內不播輕;中/重至少隔 60ms;擊殺後 150ms 內其他受擊與擊殺不播;
+    //   同時最多 6 個聲音,滿了最不重要的讓位;中/重/擊殺響起時切掉還在響的輕(擊殺另切中/重)。音量 × 音效主音量/0.8(預設 0.8 時=樣品試聽的音量);音效音量 0 不發聲。
+    // 沒有 WebAudio(極舊瀏覽器)→ on() 回 false,呼叫點照舊播原本的聲音;音檔沒載到→該聲音靜默略過,不報錯。
+    const SFX2ON = (() => { try { return !/[?&]sfx2=0(&|#|$)/.test(location.search); } catch (e) { return true; } })();
+    const HitSfx = (() => {
+      const RANK = { queue: 0, light: 1, grow: 2, mid: 4, heavy: 5, kill: 7 }, CLIP = { mid: 's2_hit_mid', heavy: 's2_hit_heavy', kill: 's2_hit_kill' }, PENTA = [0, 2, 4, 7, 9], CAP = 6, GAIN = 0.85;
+      const S = { live: [], pend: null, last: { light: -1e9, big: -1e9, mid: -1e9, heavy: -1e9, kill: -1e9, grow: -1e9, queue: -1e9 }, nb: null, nbA: null };
+      const now = sc => (sc && sc.time && sc.time.now) || 0;
+      function on(sc) { if (!SFX2ON || !sc || !sc.sound) return false; const a = sc.sound.context; return !!(a && a.createGain); }
+      function env(sc) { if (!on(sc)) return null; const sv = SFX.sfxVol ? SFX.sfxVol() : 1; if (!(sv > 0)) return null; const a = sc.sound.context; return { a, dst: sc.sound.destination || a.destination, k: sv / 0.8 }; }
+      function cut(v, tc) { try { const t = v.a.currentTime; v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, tc || 0.006); } catch (e) { } S.live = S.live.filter(q => q !== v); }
+      function voice(sc, E, kind, ms) { const t = now(sc); S.live = S.live.filter(v => v.end > t);   // 同時最多 CAP 個;滿了讓最不重要的讓位(新的比較不重要就不播)
+        if (S.live.length >= CAP) { const w = S.live.reduce((p, v) => v.pri < p.pri ? v : p); if (w.pri > RANK[kind]) return null; cut(w); }
+        const g = E.a.createGain(); g.gain.value = E.k; g.connect(E.dst); const v = { kind, pri: RANK[kind], end: t + ms, g, a: E.a }; S.live.push(v); return v; }
+      function tone(a, out, t, f0, f1, dur, vol, att, type) { const o = a.createOscillator(), g = a.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.02); }
+      function noise(a) { if (!S.nb || S.nbA !== a) { S.nbA = a; S.nb = a.createBuffer(1, (a.sampleRate * 0.1) | 0, a.sampleRate); const d = S.nb.getChannelData(0); let q = 12345; for (let i = 0; i < d.length; i++) { q = (q * 16807) % 2147483647; d[i] = q / 1073741823.5 - 1; } } return S.nb; }   // 樣品同款固定種子雜訊
+      function light(a, out, t, k) {   // 輕(樣品 LIGHT_E[3]):三角波從 1.5 倍音高 12ms 滑到目標、音量 0.13;帶通雜訊 1800→650Hz 72ms。音高=HIT 數沿五聲音階爬(220Hz 起、上限 1175Hz)
+        const i = Math.min(Math.max(k || 1, 1) - 1, 10), f = Math.min(1175, 220 * Math.pow(2, (PENTA[i % 5] + 12 * ((i / 5) | 0)) / 12)), o = a.createOscillator(), g = a.createGain(); o.type = 'triangle';
+        o.frequency.setValueAtTime(f * 1.5, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.012); o.frequency.exponentialRampToValueAtTime(f * 0.97, t + 0.07);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.065, t + 0.004); g.gain.linearRampToValueAtTime(0.13, t + 0.014); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.074); o.connect(g).connect(out); o.start(t); o.stop(t + 0.078);
+        const s = a.createBufferSource(), bp = a.createBiquadFilter(), lp = a.createBiquadFilter(), h = a.createGain(); s.buffer = noise(a); bp.type = 'bandpass'; bp.Q.value = 1.1; lp.type = 'lowpass'; lp.frequency.value = 3000;
+        bp.frequency.setValueAtTime(1800, t); bp.frequency.exponentialRampToValueAtTime(650, t + 0.072); h.gain.setValueAtTime(0.0001, t); h.gain.exponentialRampToValueAtTime(0.62, t + 0.014); h.gain.exponentialRampToValueAtTime(0.0001, t + 0.072);
+        s.connect(bp).connect(lp).connect(h).connect(out); s.start(t); s.stop(t + 0.077); }
+      function play(sc, kind, k) { const E = env(sc); if (!E) return; const a = E.a;
+        if (kind === 'light') { const v = voice(sc, E, 'light', 80); if (v) light(a, v.g, a.currentTime, k); return; }
+        S.live.filter(v => v.kind === 'light' || (kind === 'kill' && (v.kind === 'mid' || v.kind === 'heavy'))).forEach(v => cut(v));
+        let buf = null; try { buf = sc.cache.audio.get(CLIP[kind]); } catch (e) { } if (!buf || !buf.getChannelData) return;   // 音檔沒載到/非 WebAudio buffer → 靜默
+        const v = voice(sc, E, kind, buf.duration * 1000); if (!v) return; const g = a.createGain(), q = a.createBufferSource(); g.gain.value = GAIN; q.buffer = buf; q.connect(g).connect(v.g); q.start(a.currentTime); }
+      function flush(sc) { const p = S.pend; S.pend = null; if (!p) return; const t = now(sc), L = S.last, kind = p.kind;
+        if (kind === 'light') { if (t - L.light < 30 || t - L.big < 90) return; }
+        else { if (t - L.kill < 150 || (kind === 'mid' && t - L.heavy < 60) || (kind !== 'kill' && t - L[kind] < 60)) return; L.big = t; }
+        L[kind] = t; try { play(sc, kind, p.k); } catch (e) { } }
+      function hit(sc, kind, k) {   // 受擊要求:同一幀(postupdate 前)併成最重的一個
+        if (!env(sc)) return; const t = now(sc); let p = S.pend; if (p && t - p.at > 100) p = null;
+        if (!p) { S.pend = { kind, k: k || 0, at: t }; try { sc.events.once('postupdate', () => flush(sc)); } catch (e) { S.pend = null; } }
+        else if (RANK[kind] > RANK[p.kind]) { p.kind = kind; p.k = k || 0; } else if (kind === p.kind) p.k = Math.max(p.k, k || 0); }
+      function blip(sc, kind, f, dur, vol, gap) {   // 屬塊成長/方塊上卡的短正弦音(樣品 tone():8ms 起音);gap=同種最小間隔 ms
+        const E = env(sc); if (!E) return; const t = now(sc); if (t - S.last[kind] < gap) return; S.last[kind] = t;
+        try { const v = voice(sc, E, kind, dur * 1000 + 30); if (v) tone(E.a, v.g, E.a.currentTime, f, f, dur, vol, 0.008); } catch (e) { } }
+      return {
+        on, hit,
+        grow(sc, k) { blip(sc, 'grow', 880 + (k || 1) * 110, 0.05, 0.08, 45); },   // 樣品舊版:880+k×110Hz、0.05 秒、0.08
+        queue(sc, k) { blip(sc, 'queue', 660 * Math.pow(2, Math.min(k || 0, 18) * 0.5 / 12), 0.03, 0.05, 20); },   // 樣品小嗶:660×2^(min(k,18)×0.5/12)Hz、0.03 秒、0.05
       };
     })();
     // ===== BgmLoop:BGM 無縫循環(自動裁 MP3 頭尾編碼填充)。2026-10-23 =====
@@ -4382,6 +4431,7 @@
         if (!this.cache.audio.exists('place_align')) need.push(['place_align', 'snd/place_align.mp3']);
         if (!this.cache.audio.exists('place_drop')) need.push(['place_drop', 'snd/place_drop.mp3']);
         ['s_fall', 's_hit_fire', 's_hit_earth', 's_hit_wind', 's_hit_thunder', 's_hit_water', 's_boom', 's_punch', 's_player', 's_block', 's_clear_n', 's_clear15', 's_clear18', 's_clear21', 's_fire1', 's_fire2', 's_fire3', 's_pick', 's_heal', 's_earth_skill'].forEach(k => { if (!this.cache.audio.exists(k)) need.push([k, 'snd/' + k + '.mp3']); });   // 音效:labSnd 會先檢查 cache.exists,沒載好就靜默略過→不報錯
+        if (SFX2ON) ['s2_hit_mid', 's2_hit_heavy', 's2_hit_kill'].forEach(k => { if (!this.cache.audio.exists(k)) need.push([k, 'snd/' + k + '.wav?v=' + (window.NB_ASSET_V || '')]); });   // 🆕2026-12-05 戰鬥聲音 v2 受擊 C 套(HitSfx);?sfx2=0 不載;沒載到 HitSfx 靜默略過
         if (!need.length) { playBgm(); return; }
         need.forEach(([k, u]) => this.load.audio(k, u));
         this.load.once('filecomplete-audio-' + bk, playBgm);   // 🆕2026-11-03 BGM 檔自己一載好就先播,不等整批 ~20 個音效(使用者:教學第一張字卡出現時就該有音樂;playBgm 有 bgmMp3 防重入,batch complete 再叫一次無害)
@@ -8038,6 +8088,7 @@
       }
       _labCells(n, off) { const cells = []; off = off || 0; for (let r = Math.floor(off / N); r < N && cells.length < n; r++)for (let c = (r === Math.floor(off / N) ? off % N : 0); c < N && cells.length < n; c++)cells.push([r, c]); return cells; }
       labSnd(key, vol) { const sv = SFX.sfxVol ? SFX.sfxVol() : 1; if (sv <= 0) return; if (this.cache.audio.exists(key)) { try { this.sound.play(key, { volume: (vol || 0.6) * sv }); } catch (e) { } } }   // 戰鬥配音(×音效主音量;0=靜音)
+      _sfxDeath(e) { if (!HitSfx.on(this)) { this.labSnd('s_fall', 0.8); return; } const t = this.time.now || 0; if (e && e._sfxK != null && t - e._sfxK < 3000) return; if (e) e._sfxK = t; HitSfx.hit(this, 'kill'); }   // 🆕2026-12-05 死亡音:?sfx2=0=原本 s_fall;新聲音=擊殺 C(打死那一下已播過就不再播,3 秒內同一隻只一次)
       // 共用:完全比照實戰 resolve 的攻擊演出(n HIT countFX + 屬色微光 + 分宮集氣→zoneStrike;無招式名;zoneStrike 自己扣血)
       labAttackFX(segs, victims) {
         const ADD = Phaser.BlendModes.ADD;
@@ -9124,7 +9175,7 @@
             const c = fx.cards.find(q => q.slot === x.slot), q = c.idx.indexOf(j), m = c.idx.length, cols = Math.min(3, m), rows = Math.ceil(m / 3), card = this.teamCards[x.slot], cx = card ? card.rect.x : CX;
             const sx = cx + ((q % 3) - (cols - 1) / 2) * 14, sy = CARDS_Y - 40 - (rows - 1 - Math.floor(q / 3)) * 14;
             this._f2Trail(o, x.col, 14); this.tweens.add({ targets: o, scale: S0 * 0.35, angle: j % 2 ? 270 : -270, duration: tb.fl, ease: 'Sine.easeInOut' });
-            this._f2Bez(o, o.x, o.y, this._f2Ctrl(o.x, o.y, sx, sy, j % 2 ? 36 : -36), sx, sy, tb.fl, 'Sine.easeInOut', null, () => { if (o._f2tr) { o._f2tr.dead = true; o._f2tr = null; } if (o.active) o.setAngle(0); });
+            this._f2Bez(o, o.x, o.y, this._f2Ctrl(o.x, o.y, sx, sy, j % 2 ? 36 : -36), sx, sy, tb.fl, 'Sine.easeInOut', null, () => { if (o._f2tr) { o._f2tr.dead = true; o._f2tr = null; } if (o.active) o.setAngle(0); if (alive()) HitSfx.queue(this, q); });   // 🆕方塊到卡頭排隊:小嗶(q=這張卡第幾顆,0 起)
           } });
         }); });
         // ── 子彈卡:出手、逐發落地 ──
@@ -9140,7 +9191,7 @@
           for (let k = 0; k < c.m; k++) {
             const last = k === c.m - 1;
             this.time.delayedCall(c.rel[k], () => { if (alive()) this._f2Shot(X, k, last, c.hit[k] - c.rel[k], tier); });
-            this.time.delayedCall(c.hit[k], () => { if (!alive()) return; this._f2HitTick(false, C._H); this._f2Part(i, k, c.m, vic, last, el, bigHit, dmgOf, st, lane, crowd, multi, C._snap); });
+            this.time.delayedCall(c.hit[k], () => { if (!alive()) return; this._f2HitTick(false, C._H); this._f2Part(i, k, c.m, vic, last, el, bigHit, dmgOf, st, lane, crowd, multi, C._snap, false, bigHit || X.hd); });
           }
         });
         if (fx.ult && fx.ult.length) this._f5Run(fx, C, chg, tier, alive, hitIdx, dmgOf, vic, multi, crowd, gi);   // 步 5:大招壓軸(子彈卡先打)
@@ -9158,11 +9209,11 @@
           this.tweens.add({ targets: p, scale: (RECT / 96) * (multi ? 0.5 : 0.62), angle: p.angle + 200 + Math.random() * 160, duration: dur });
           this._f2Bez(p, p.x, p.y, this._f2Ctrl(p.x, p.y, tx, ty, (j % 2 ? 1 : -1) * (18 + Math.random() * 22)), tx, ty, dur, 'Quad.easeIn', null, () => { this._f2Free(p); this._f2Kick(v, o2 => { o2.jx = (tx < v.sprite.x ? 1 : -1) * (2.5 + Math.random() * 2); o2.jsq = 0.07; }); this._f2Spark(tx, ty, 0xbfe6ff, 3, 18, 160); });
         });
-        this.time.delayedCall(dur, () => { if (!this.sys || !this.sys.isActive()) return; this._f2HitTick(false, C._H); this._f2Part(i, k, m, vic, k === m - 1, 'neutral', fx.n >= 18 && i === 0, dmgOf, stv, 0, crowd, multi, C._snap); });
+        this.time.delayedCall(dur, () => { if (!this.sys || !this.sys.isActive()) return; this._f2HitTick(false, C._H); this._f2Part(i, k, m, vic, k === m - 1, 'neutral', fx.n >= 18 && i === 0, dmgOf, stv, 0, crowd, multi, C._snap, false, (fx.n >= 18 && i === 0) || fx.neu.length >= 9); });
       }
-      _f2Part(i, k, m, vic, last, el, bigHit, dmgOf, st, lane, crowd, multi, snap, quiet) {   // snap=resolve 當下快照的盾/擋下狀態(連放時不讀到下一手重設的值)   // 第 i 宮第 k/m 發落地(結算已在 resolve 定案,這裡只分段顯示);最後一發=zoneStrike 彈著回呼同內容同順序
-        if (i < 0) return; let anyHit = false, anyBlock = false;
-        vic.forEach(v => {
+      _f2Part(i, k, m, vic, last, el, bigHit, dmgOf, st, lane, crowd, multi, snap, quiet, hv) {   // snap=resolve 當下快照的盾/擋下狀態(連放時不讀到下一手重設的值)   // 第 i 宮第 k/m 發落地(結算已在 resolve 定案,這裡只分段顯示);最後一發=zoneStrike 彈著回呼同內容同順序   // hv=🆕戰鬥聲音 v2 這一發的最後一下算「重」(手繪收尾/≥18 第一宮/大招打中/無屬 ≥9 格)
+        if (i < 0) return; let anyHit = false, anyBlock = false; const _s2 = HitSfx.on(this), _kl = [];   // _kl=這一發把顯示血量打到 0 的怪(真 hp 已 ≤0)=打死的那一下
+        vic.forEach(v => { const _d0 = v.dispHp;
           const s = (snap && snap.get(v)) || { ecR: v._ecR, blk: v._blocked, sb: v._shieldBreak, bb: v._breakBonus, nm: v._nearMiss }, raw = dmgOf(i, v), shown = s.ecR ? Math.round(raw * s.ecR.ratio) : raw, a = Math.round(shown * (k + 1) / m) - Math.round(shown * k / m);
           if (this._f8 && this._f8.e === v) this._f8.sum += a;   // 步 8:特寫那隻的總數(只給畫面)
           if (v.sprite) { this._f2Num(st, v, a, last, lane, crowd, multi, el); if (EFX.s3 && v._r && s.ecR) EnemyFX.earthRun(this, EFX, v, 'number', st.get(v).t, s.ecR, st.get(v).sum, last); this._stkAdd(a); }   // 數字與連擊榜累計:同值、逐發(總和=現行 chakraImpact 的 _pv)
@@ -9170,8 +9221,16 @@
           else if (s.blk) { anyBlock = true; if (last) { const lk = v.shieldLeak || 0; if (lk > 0 && v.dispHp != null) v.dispHp = Math.max(0, v.dispHp - Math.round(raw * lk)); if (v.sprite && !v.dead) { if (lk > 0) this.floatText(v.sprite.x, v.sprite.y - 18, '🛡 −' + Math.round(raw * lk), '#a9c4e8'); else if (s.nm) { this._shieldNearMiss(v, s.nm); s.nm = null; v._nearMiss = null; } else this.floatText(v.sprite.x, v.sprite.y - 18, tr('🛡 擋下'), '#cfe0ff'); } } }
           else { anyHit = true; if (v.dispHp != null) v.dispHp = Math.max(0, v.dispHp - a); if (last && s.sb) { s.sb = false; v._shieldBreak = false; this._breakEnemyShield(v); if (s.bb > 0) { if (v.dispHp != null) v.dispHp = Math.max(0, v.dispHp - s.bb); if (v.sprite) { this.floatText(v.sprite.x, v.sprite.y - 42, tr('破盾 +{n}', { n: s.bb }), '#ffe08a'); this._stkAdd(s.bb); } } } }
           if (!s.ecR && last && v._finOrb && !v._g && el && el !== 'neutral' && (v.finAnyHit || (EL[el] && EL[el].beats === v.el))) this._breakEnemyOrb(v);
+          if (_s2 && _d0 != null && _d0 > 0 && v.dispHp != null && v.dispHp <= 0 && v.hp <= 0) _kl.push(v);
         });
         this.updateEnemies();
+        if (_s2) {   // 🆕戰鬥聲音 v2:打死那一下只播擊殺;其他命中=非最後一發「輕」、最後一發「中/重」;全被擋下的最後一發照舊(SFX.hit+s_block)
+          const hk = this._f2H ? this._f2H.c : k + 1, _h = anyHit, _b = anyBlock, kl = _kl;
+          const snd = () => { if (kl.length) { const t = this.time.now || 0; kl.forEach(v => { v._sfxK = t; }); HitSfx.hit(this, 'kill'); } else if (_h) HitSfx.hit(this, last ? (hv ? 'heavy' : 'mid') : 'light', hk); else if (last && _b) { SFX.hit(1); this.labSnd('s_block', 0.75); } };
+          if (last && !quiet && this._f8 && this._f8.lag && !this._f8.landed && vic.includes(this._f8.e) && (this.time.now || 0) >= this._f8.at0 - 60) this._f8.snd.push(snd);   // 步 8:到位才響(同舊)
+          else if (!quiet || kl.length) snd();
+          return;
+        }
         if (last && !quiet && this._f8 && this._f8.lag && !this._f8.landed && vic.includes(this._f8.e) && (this.time.now || 0) >= this._f8.at0 - 60) { const _h = anyHit, _b = anyBlock; this._f8.snd.push(() => { SFX.hit(1); if (_h) { if (el && el !== 'neutral') this.labSnd('s_hit_' + el, 0.75); if (bigHit) { this.labSnd('s_boom', 0.6); this.labSnd('s_punch', 0.75); } } else if (_b) this.labSnd('s_block', 0.75); }); }   // 步 8:到位才響
         else if (last && !quiet) { SFX.hit(1); if (anyHit) { if (el && el !== 'neutral') this.labSnd('s_hit_' + el, 0.75); if (bigHit) { this.labSnd('s_boom', 0.6); this.labSnd('s_punch', 0.75); } } else if (anyBlock) this.labSnd('s_block', 0.75); }
       }
@@ -9270,7 +9329,7 @@
           this.time.delayedCall(g.u0, () => { g.slots.forEach(s => { this._f5ChargeRelease(chg[s]); chg[s] = null; }); if (!alive()) return; this.labSnd('s_boom', 0.6); g._c = this._f8 ? this._f8For(g, null, () => this._f5Ult(g, vic)) : this._f5Ult(g, vic); });
           g.pl.hits.forEach((h, r) => this.time.delayedCall(g.u0 + h.t, () => { if (!alive()) return; const v = vic[h.i]; if (!v) return;
             if (v.sprite) this._f2From(v, ox, CARDS_Y, g.el, 'big');
-            g.slots.forEach((s, q) => this._f2Part(hitIdx(ELEMENT_BOXES[s]), 0, 1, [v], q === g.slots.length - 1, g.el, false, dmgOf, st, lane, crowd, multi, C._snap, (this._f8 && this._f8.g === g) ? v !== this._f8.e : r > 0));   // 命中音效每組只響第一隻(雷 5 隻同時命中不疊 5 層)   // 雙宮:兩宮傷害累加成一個大數字
+            g.slots.forEach((s, q) => this._f2Part(hitIdx(ELEMENT_BOXES[s]), 0, 1, [v], q === g.slots.length - 1, g.el, false, dmgOf, st, lane, crowd, multi, C._snap, (this._f8 && this._f8.g === g) ? v !== this._f8.e : r > 0, true));   // 命中音效每組只響第一隻(雷 5 隻同時命中不疊 5 層)   // 雙宮:兩宮傷害累加成一個大數字
             if (v.sprite && v.sprite.active && g._c) { this._f2Fin(v.sprite.x, v.cy, v, col, tier, r === 0, multi); if (this._f8) this._f8For(g, v, () => this._f5Hit(g, v)); else this._f5Hit(g, v); } if (FX2.s6 && v._fatal && v._fatal.g === g) { try { if (this._f8) this._f8For(g, v, () => this._f6Start(v)); else this._f6Start(v); } catch (er) { console.error('feel2 _f6Start', er); v._fatal = null; this._f6Reset(v); } } }));   // 步 6:被這組大招打死=當下開演反應姿勢+停住
         });
         this.time.delayedCall(fx.lastLand + 200, () => Object.keys(chg).forEach(s => { if (chg[s]) { this._f5ChargeRelease(chg[s]); chg[s] = null; } }));   // 保險:集氣一定收掉(卡片回位)
@@ -9469,7 +9528,7 @@
       }
       _f6Bit(e) { const n = e._f6N || 0, all = this._f6All || 0; if (n >= F6_CAP || all >= F6_CAP_ALL) return false; e._f6N = n + 1; this._f6All = all + 1; this.time.delayedCall(1500, () => { e._f6N = Math.max(0, (e._f6N || 1) - 1); this._f6All = Math.max(0, (this._f6All || 1) - 1); }); return true; }   // 每隻怪的額外物件上限 F6_CAP、全場 F6_CAP_ALL:超過就不生(碎片/煙等,不影響死亡本身)
       _f6Img(e, key, x, y, w, depth, tint, a) { key = this._fxK(key); if (!key || !this._f6Bit(e)) return null; const im = this.add.image(x, y, key).setDepth(depth); im.setScale(w / im.width); if (tint != null) im.setTint(tint); if (a != null) im.setAlpha(a); return im; }
-      _f6Sound(e) { if (!this.sys || !this.sys.isActive() || e._f6Snd) return; e._f6Snd = true; this.labSnd('s_fall', 0.8); }   // 打飛/死亡音:跟著畫面「收尾開始」那一刻,每隻一次(不綁 killEnemy)
+      _f6Sound(e) { if (!this.sys || !this.sys.isActive() || e._f6Snd) return; e._f6Snd = true; this._sfxDeath(e); }   // 打飛/死亡音:跟著畫面「收尾開始」那一刻,每隻一次(不綁 killEnemy)
       _f6Marks(e) {   // 血條/沙漏/目標箭頭/相剋徽章/下方行為文字:死的那一刻 200ms 淡掉(影子照各死法自己的時刻)
         if (e._f6Off) return; e._f6Off = { t0: this.time.now || 0 }; if (e.card) e.card.disableInteractive(); if (e.hitZone && e.hitZone.disableInteractive) try { e.hitZone.disableInteractive(); } catch (er) { }
         [e.turnG, e.hpGfx, e.mark, e.weakBadge, e.gateTx].forEach(o => { if (o && o.scene) this.tweens.add({ targets: o, alpha: 0, duration: 200, onComplete: () => { if (o.scene) { o.setVisible(false); o.setAlpha(1); } } }); });
@@ -10146,6 +10205,7 @@
       _storeGenFX(target, el, dp) {   // dp=深度(步 2 傳 58,降到子彈之下;沒給=原 2556)
         dp = dp || 2556;
         const card = this.teamCards && this.teamCards[target], so = card && card.storeObj; if (!so) return;
+        { const _sb = this.stored && this.stored[target]; HitSfx.grow(this, (_sb && _sb.cells && _sb.cells.length) || 1); }   // 🆕2026-12-05 屬塊成長短音(遊戲的屬塊是整塊一次長出→響一聲,k=這塊的格數)
         const x = so.x, y = so.y, col = (EL[el] && EL[el].color) != null ? EL[el].color : 0xffffff, ADD = Phaser.BlendModes.ADD;
         const flash = this.add.circle(x, y, 15, col, 0.5).setBlendMode(ADD).setDepth(dp);   // 中心閃光:快脹一下就消
         this.tweens.add({ targets: flash, scaleX: 1.9, scaleY: 1.9, alpha: 0, duration: 300, ease: 'Quad.out', onComplete: () => flash.destroy() });
@@ -12739,7 +12799,7 @@
         if (this._lp && this._lp.e === e) this._lpAbort(false);   // 長按環/計時器清理:被按住的敵人死了
         this._ecIronOrbClear(e); this._clearEnemyOrb(e);   // 🔥保險網:任何死亡路徑都清掉畜力球/聚集/火花/脈動計時器(免打死蓄力敵後特效殘留場上)
         const sp = e.sprite, bs = e.baseScale || 1, x0 = sp.x, y0 = (e.restY != null ? e.restY : sp.y);
-        this.labSnd('s_fall', 0.8);   // 怪被打飛/死亡音(實驗室)
+        this._sfxDeath(e);   // 怪被打飛/死亡音(實驗室)
         if (e.card) e.card.disableInteractive();
         [e.turnG, e.hpGfx, e.mark, e.shadow, e.weakBadge].forEach(o => { if (o) this.tweens.add({ targets: o, alpha: 0, duration: 200, onComplete: () => { o.setVisible(false); o.setAlpha(1); } }); });
         if (e._markTw) this.time.delayedCall(260, () => { if (e.dead) this._markTwStop(e); });   // 2026-11-22 補間洩漏修補:箭頭淡完(200ms)再停,畫面不變
