@@ -376,6 +376,7 @@
     let R = scene._efxRt;
     if (R && R.alive && R.scene === scene) return R;
     R = scene._efxRt = { scene, alive: true, parts: new Set(), fx: new Set(), tms: [], locks: new Set(), flags: null, step: null, dim: null, cam: null, camBack: null, ember: null, seqEnd: 0, oldLand: 0, burnHitAt: 0, emberHitAt: 0, olds: new Set() };   // olds:舊普攻已飛出彈道的收掉把手(火城 A1,oldFx)
+    if (FXP1 && !scene._fxp1Face && scene.events) { scene._fxp1Face = true; scene.events.on('fxp1Hit', (e, el) => hitFace(scene, e, el)); }   // 特效第一包:訂閱遊戲端「非小級命中」事件 → 被剋哭臉/牠剋得意臉(場景實例會重用,只掛一次)
     const upd = (time, delta) => {
       if (!R.alive) return; const dt = Math.max(0, Math.min(100, delta || 16.7));
       R.parts.forEach(p => { try { p.update(dt); } catch (err) { fail(R, err); } });
@@ -407,6 +408,9 @@
   function cine(scene) { return !!(scene._f8 || scene.camCine); }
   function quiet(scene) { return reduced() || cine(scene); }
   function shake(scene, px, ms) { if (quiet(scene) || !scene.shakeCam) return; scene.shakeCam(ms, px / 420); }
+  // 🆕2026-12-07 特效第一包(docs/brief-fx-pack1-20261206.md):敵人一般普攻命中不震,震只留大招級(暗幕那級以上)與魔王;網址 ?fxp1=0 整包退回(與 index.html 的 FXP1 同一參數)
+  const FXP1 = (() => { try { return !/[?&]fxp1=0(&|#|$)/.test(location.search); } catch (e) { return true; } })();
+  function hitShake(scene, keep, e, px, ms) { if (FXP1 && !keep && !(e && e.boss)) return; shake(scene, px, ms); }
   function geoOf(scene) { try { return scene._efxGeo ? scene._efxGeo() : null; } catch (e) { return null; } }
   function has(scene, k) { return !!(scene.textures && scene.textures.exists(k)); }
   // 新火城演出的總閘:一般火球圖有載到才接手(缺圖 → 舊程式球、舊骷髏光暈全部照舊,審查 B4)
@@ -925,7 +929,7 @@
       }
       if (star === 4) earthCrack(scene, X, tx, ty);
     }
-    shake(scene, k.shake + k.shakeGain * tier, k.shakeMs + k.shakeMsGain * tier);
+    hitShake(scene, tier >= 2, plan.e, k.shake + k.shakeGain * tier, k.shakeMs + k.shakeMsGain * tier);   // 特效第一包:1~2★ 普攻不震(3★暗幕級、魔王照震)
     return true;
   }
   const ATK = [[40, 120, 220], [40, 133.3, 250], [160, 146.7, 420], [260, 160, 480]];
@@ -1029,7 +1033,7 @@
       anim(scene, { key: KEY.burst, x: tx, y: ty - 10, size: sz, fps: 30, depth: DEP.hit + 0.1 });
       sparks(scene, tx, ty - 10, 10 + 8 * tier, 40 + 30 * big, DEP.hit + 0.2, CITY.fire.shard);
     }
-    shake(scene, 2 + 3 * tier, 140 + 60 * tier);
+    hitShake(scene, tier >= 2, efx && efx.e, 2 + 3 * tier, 140 + 60 * tier);   // 特效第一包:一般普攻不震(骷髏蓄力、酋長、魔王照震)
     return true;
   }
 
@@ -2580,7 +2584,7 @@
       thunderEffectFrame(scene, X, tx, ty - k.dy, { ...k, size });
       thunderParticles(scene, X, tx, ty - k.dy, k.sparks + k.sparksGain * tier, k.radius + k.radiusGain * big, CITY.thunder.shard);
     }
-    shake(scene, k.shake + k.shakeGain * tier, k.shakeMs + k.shakeMsGain * tier);
+    hitShake(scene, tier !== THUNDER.attack.weak, plan.e, k.shake + k.shakeGain * tier, k.shakeMs + k.shakeMsGain * tier);   // 特效第一包:一般普攻不震(鐵塊懲罰、魔王照震)
     return true;
   }
   function thunderMutePlan(scene, plan) {
@@ -3561,7 +3565,7 @@
       }, onComplete: () => im.destroy() });
       windParticles(scene, X, x, ty, plan.peck ? pk.sparks : h.sparks, [radius, radius], WIND.particleMs, CITY.wind.shard);
     }
-    shake(scene, plan.peck ? pk.shake : h.shake, plan.peck ? pk.shakeMs : h.shakeMs);
+    hitShake(scene, !plan.peck, plan.e, plan.peck ? pk.shake : h.shake, plan.peck ? pk.shakeMs : h.shakeMs);   // 特效第一包:啄不震(餓肚子出手、魔王照震)
     return true;
   }
   function windMutePlan(scene, plan) {
@@ -4025,9 +4029,9 @@
       for (let i = 0; i < k.crossCount; i++) {
         const an = i * Math.PI / 2, ca = Math.cos(an), sa = Math.sin(an);
         const p0 = r - k.width / 2 - k.crossIn, p1 = r + k.width / 2 + k.crossOut;
-        g.lineStyle(k.crossBorder, RING_EDGE, alpha);
+        g.lineStyle(k.crossBorder, FXP1 ? lerpCol(col, 0x000000, 0.32) : RING_EDGE, alpha);   // 特效第一包:十字去深色粗邊→外層=同色加深、內層=同色提亮(兩層同色系)
         g.lineBetween(x + ca * p0, y + sa * p0, x + ca * p1, y + sa * p1);
-        g.lineStyle(k.crossWidth, col, alpha);
+        g.lineStyle(k.crossWidth, FXP1 ? lerpCol(col, 0xfff2d6, 0.3) : col, alpha);
         g.lineBetween(x + ca * p0, y + sa * p0, x + ca * p1, y + sa * p1);
       }
     }, kill() {} });
@@ -4811,7 +4815,7 @@
         waterParticles(scene, J, x, ty, plan.tier >= WATER.heavy.normal ? WATER.heavy.sparks + WATER.heavy.sparkGain * plan.tier : a.sparks, a.radius + a.radiusGain * big, DEP.hit, plan.tier >= WATER.heavy.normal);
       }
       if (plan.tier >= WATER.heavy.normal) shake(scene, WATER.heavy.shake + WATER.heavy.shakeGain * plan.tier, WATER.heavy.ms + WATER.heavy.msGain * plan.tier);
-      else shake(scene, a.shake, a.shakeMs);
+      else hitShake(scene, false, plan.e, a.shake, a.shakeMs);   // 特效第一包:一般普攻不震(孤身/暴怒重擊、魔王照震)
       if (!dodged) waterSound(scene, 's_player', a.hitSound);
       return true;
     });
@@ -5166,6 +5170,16 @@
     const atk = elements && elements[atkEl], enemy = elements && elements[enemyEl];
     if (!atk || !enemy) return null;
     return atk.beats === enemyEl ? 'cry' : enemy.beats === atkEl ? 'smug' : null;
+  }
+  // 🆕2026-12-07 特效第一包:cry/smug 接線(規格 M-G1/M-G2;大毛 12-06「全部的怪共用一套」＝用既有共用表情圖,不另做臉)。
+  //   遊戲端(index.html _f2Part)只在「非小級、沒被擋、沒打死」的最後一發發 fxp1Hit;這裡判相剋,打到後 140ms 冒氣泡;開關/機制怪/優先序/冷卻全交給 emoteShow。
+  const HIT_FACE_AT = 140;
+  function hitFace(scene, e, atkEl) {
+    try {
+      const face = e && hitFaceKind(atkEl, e.el); if (!face) return false;
+      scene.time.delayedCall(HIT_FACE_AT, () => { try { if (!e.dead && e.sprite && e.sprite.active && (!scene.sys || scene.sys.isActive())) emoteShow(scene, e, face, { full: true }); } catch (err) {} });
+      return true;
+    } catch (err) { return false; }
   }
 
   function emoteStamp(scene, e, city, flags) {
