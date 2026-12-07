@@ -782,9 +782,12 @@
     const EC = ecRef(), hits = (EC && EC.TUNING && EC.TUNING.CHIEF_HITS) || FIRE.HITS;
     const mv = fireMove(g), size = threatSize(mv, geo.bm, mv === 'king' ? fireCool(g, hits) : null); X.mv = mv;
     const lethal = !!(scene._ecLethal && scene._ecLethal(e)), art0 = fireArt(mv, lethal), art = has(scene, art0) ? art0 : FIRE.ART, now = scene.time.now || 0;   // 骷髏火球缺圖 → 一般火球
+    // 2026-12-07 fxf1(大毛「好，都依你建議」):火球只在靶環窗口內(1~3★剩 2/1 手、酋長剩 3/2/1 手)與出手那一刻(倒數 0)存在;窗口外不畫、被推出窗口約 0.2 秒淡出;拆除後不再長小球(出手時 fireLaunch 補)。?fxf1=0 → want 恆真=原行為
+    const F1 = fxf1On(), want = !F1 || (!g.defused && ((EC && EC.inWindow && EC.inWindow(e)) || (e.timer | 0) < 1));
+    if (F1 && !want && X.ball) { const b0 = X.ball; X.ball = null; b0.fade(200); }
     if (!X.ball) {
       if (X.holdUntil > now) { if (!X.waiting) { X.waiting = true; later(X, scene, X.holdUntil - now + 1, () => { X.waiting = false; if (e._efx === X) fireSync(scene, e, flags); }); } }
-      else { X.ball = makeThreat(scene, { art, size, host: () => X.host, pulse: FIRE.PULSE[mv], grow: X.regrow }); X.regrow = false; X.holdUntil = 0; }
+      else if (want) { X.ball = makeThreat(scene, { art, size, host: () => X.host, pulse: FIRE.PULSE[mv], grow: X.regrow || F1 }); X.regrow = false; X.holdUntil = 0; }
     } else { X.ball.sizeTo(size, X.fast ? 180 : 260); X.ball.setArt(art, 160); X.ball.pulse = FIRE.PULSE[mv]; }
     if (X.ball) X.ball.charge = charge(e.timer | 0, fireTop(g, mv));
     if (!X.ring) X.ring = makeRing(scene, { segs: fireRingSegs(g), width: FIRE.RING_W[mv], maxR: () => X.cw / 2 + 10, follow: () => (X.ball && X.ball.alive) ? { x: X.ball.c.x, y: X.ball.c.y, r: X.ball.size * X.ball.sx * 0.5 } : null });
@@ -797,7 +800,7 @@
       if (!X.badge && e.turnTx && e.glass) X.badge = makeBadge(scene, e, X);
       if (e._efxHot != null) { const h = e._efxHot; e._efxHot = null; chiefShift(scene, e, h, undefined, true); }   // 開場/重開:立繪狀態等新球建好(進場演完)再 +280ms 進入燃燒
     }
-    if (flags && flags.s8 && X.ball) auraFireSync(scene, e, X, flags);
+    if (flags && flags.s8 && (X.ball || F1)) auraFireSync(scene, e, X, flags);   // fxf1:鬥氣(光環、火焰層)與火球脫鉤,窗口外沒球也照常
     return true;
   }
   // 取代舊 _showEnemyOrb(舊邏輯只在窗口內呼叫):放一個看不見的佔位物當 e._finOrb,讓字卡①④、出手判斷、清理全走舊邏輯。
@@ -946,16 +949,17 @@
   function fireLaunch(scene, e, legacyOrb, dl, ev) {
     const X = e && e._efx; if (!X || !ev) return null;
     const R = rt(scene), now = scene.time.now || 0, tier = fireTier(ev), P = atkPlan(tier);
-    let b = X.ball;
+    let b = X.ball, made = false;
     if (!b || !b.alive) {   // 審查疑點 1、3:拆除後弱球(或重置後新球)還沒長出來就出手 → 立刻補一顆當彈體,不拿看不見的佔位飛
       if (!fireReady(scene)) return null;
       const mv = ['weak', 'smash', 'skull', 'king'][tier];
-      b = makeThreat(scene, { art: FIRE.ART, size: threatSize(mv, X.bm, mv === 'king' ? 0 : null), host: () => X.host, pulse: FIRE.PULSE[mv] });
+      b = makeThreat(scene, { art: FIRE.ART, size: threatSize(mv, X.bm, mv === 'king' ? 0 : null), host: () => X.host, pulse: FIRE.PULSE[mv] }); made = true;
     }
     if (legacyOrb && legacyOrb !== b.c) { try { legacyOrb.destroy(); } catch (er) { } }
     if (X.ring) X.ring.cut();
     const start = Math.max(dl || 0, (R.seqEnd || 0) - now, (R.oldLand || 0) + 60 - now - P.I);   // 前面已出手的舊普攻:命中要排在它落下之後(命中順序＝呼叫順序,補修二 2)
     R.seqEnd = now + start + P.total;
+    if (made && fxf1On()) b.grow(Math.max(160, Math.min(420, start + P.L - 30)));   // fxf1:出手瞬間補的球從無長出(在球飛出前長滿),不憑空跳出來
     X.ball = null; X.regrow = true; X.holdUntil = now + start + P.I + 620; X.waiting = false;
     b.detach();
     takeLock(scene, start + P.total);
