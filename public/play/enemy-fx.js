@@ -623,6 +623,7 @@
     const style = { fontFamily: K.font, color: K.textColor, stroke: K.textEdge, strokeThickness: K.textStroke };
     const label = earthOwn(scene, X, scene.add.text(0, 0, o.kind.toUpperCase(), { ...style, fontSize: K.labelSize })).setOrigin(.5);
     const number = earthOwn(scene, X, scene.add.text(0, 0, String(o.need), { ...style, fontSize: K.numberSize })).setOrigin(.5);
+    if (fxf1On()) { label.setFontSize(K.fxf1Label); number.setFontSize(K.fxf1Number); }   // 2026-12-07 fxf1:環縮小,字 16→12、數字 28→20(?fxf1=0 維持原字級)
     label.alpha = number.alpha = 0;
     shield.add([g, label, number]);
     const base = shieldRadius + K.inset + width / 2;
@@ -647,7 +648,7 @@
           if (filled > 0) ringStroke(g, 0, 0, r, start, lerp(start, end, filled), width, K.bright, a);
         }
         label.alpha = number.alpha = a;
-        if (label.width - K.textStroke <= 2 * r * K.textFit) {
+        if (label.width - K.textStroke <= 2 * (fxf1On() ? base : r) * K.textFit) {   // fxf1:環縮小後字寬常卡在臨界,用不含呼吸的半徑判斷,免得字隨呼吸在環內/環下跳來跳去
           label.y = -r * K.textLift - number.height / 2;
           number.y = -r * K.textLift + label.height / 2;
         } else {
@@ -744,7 +745,7 @@
   // 爆開時兩半各向外 16px、下掉 30px、轉 ±40°、淡出(420ms Quad.easeIn);560ms 內暫停待機彈跳;240ms 後沙漏從 0 長到 32px(260ms Back.easeOut)。
   function skullSplit(scene, e, X, at, schedule = (ms, fn) => later(X, scene, ms, fn), animate = cfg => tween(scene, cfg)) {
     const g = e.glass, tg = e.turnG, key = e._glassKey; if (!g || !g.scene || !tg || !tg.scene || !/skull/.test(key || '') || !has(scene, key)) return;
-    const x = tg.x + g.x, y = tg.y, fake = scene.add.image(x, y, key).setDepth(DEP.badge).setDisplaySize(BADGE.ICON, BADGE.ICON); xfx(X, fake);
+    const ks = tg.scaleX || 1, x = tg.x + g.x * ks, y = tg.y, fake = scene.add.image(x, y, key).setDepth(DEP.badge).setDisplaySize(BADGE.ICON * ks, BADGE.ICON * ks); xfx(X, fake);   // 2026-12-07 fxf1:倒數容器被縮放時替身跟著縮(容器沒縮＝1,與原本逐值相同)
     g.setAlpha(0); X.badgeHold = (scene.time.now || 0) + at + 560;
     schedule(at, () => {
       const w = fake.width, h = fake.height, sc = fake.scaleX; try { fake.destroy(); } catch (er) { }
@@ -1357,6 +1358,7 @@
       width: 3, starWidth: .75, inset: -2, breath: 1.5, period: 900, breathBase: .9, breathAlpha: .1,
       baseAlpha: .6, bright: 0xffd23a, chase: 120, appear: 260,
       font: '"Russo One", sans-serif', labelSize: '16px', numberSize: '28px',
+      fxf1Scale: .6, fxf1Label: '12px', fxf1Number: '20px',   // 2026-12-07 fxf1(大毛:數字環縮小、不下移):盾＋環縮到 6 成、中心不動;字 16→12、數字 28→20;?fxf1=0 退回
       textColor: '#fff4dc', textEdge: '#2a1208', textStroke: 5, textFit: .84, textLift: .06,
       dropTravel: .7, dropFall: 10, dropAngle: 25, dropMs: 380, dropDepth: .2,
       steamMin: 36, steamDepth: .3,
@@ -1462,8 +1464,9 @@
     const cw = colW(others.length + 1, f.szc, nearestDist(f.x, others.map(x => x.card.x)));
     const ground = a.ground == null ? f.imgY + f.dispH * (1 - f.oy) : a.ground;
     const w = Math.max(1, Math.min(cw - k.colInset, f.dispW * EARTH.shieldScale[star - 1], (ground - a.headY - f.dispH * k.eyeLine) / k.eyeInset));
-    return { x: f.x, y: ground - w * k.aboveGround, w, star };
+    return { x: f.x, y: ground - w * k.aboveGround, w: fxf1On() ? w * EARTH.ring.fxf1Scale : w, star };   // fxf1:中心 y 仍用原尺寸算(位置不動),只縮直徑
   }
+  function fxf1On() { return typeof FXF1 !== 'undefined' && !!FXF1; }   // 頁面旗標(index.html);單獨載入(測試)時=舊行為
   function earthState(scene, e, flags) {
     if (e._earthFx) return e._earthFx;
     const X = { e, flags, objects: new Set(), parts: new Set(), twists: new Set(), tms: new Set(), locks: new Set() };

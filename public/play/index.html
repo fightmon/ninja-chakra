@@ -81,16 +81,16 @@
 
 <body>
   <div id="game"></div>
-  <!-- 2026-11-19 快取版本號(大毛拍板):自家 js 一律帶 ?v=;js 線上 max-age=4 小時且 Cloudflare 邊緣快取,換查詢字串才會拿新檔。【上線時:只要任何程式檔有變,把本檔所有「v=20261207a」與下一行 NB_ASSET_V 一起換新】格式 YYYYMMDD+英文小寫序號(同日第二次上線 b、c…);phaser.min.js 等第三方檔不加 -->
-  <script>window.NB_ASSET_V = '20261207a';</script>
-  <script src="i18n.js?v=20261207a"></script><!-- 多語(tr()/getLang/setLang):中文原文=key,查無回原文;要在所有遊戲腳本之前載 -->
-<script src="battle-core.js?v=20261207a"></script>
-<script src="battle-vfx.js?v=20261207a"></script>
-  <script src="round-core.js?v=20261207a"></script><!-- 🆕2026-11-06 三輪(階段(a)前端):塊池/怪倍率共用核心;只定義全域 RoundCore、無副作用;接線全在 ROUNDS 開關(?rounds=1 / localStorage nb_rounds=1)後,預設關 -->
-  <script src="enemy-core.js?v=20261207a"></script><!-- 🆕2026-11-06 P2:敵人機制核心(遊戲與 sim 共用);只定義全域 EnemyCore、無副作用;接線全在 NEWMECH 開關(?newmech=1 / localStorage nb_newmech=1)後,預設關 -->
-  <script src="enemy-fx.js?v=20261207a"></script><!-- 🆕2026-11-24 敵技演出 EFX:開關解析＋定位純計算(只定義全域 EnemyFX、無副作用);火城(步 2)預設開、其他步預設關,?efx=0 全關＝舊演出(2026-11-27;規格 spec-enemy-skill-fx.md) -->
-  <script src="fx-art.js?v=20261207a"></script><!-- 🆕2026-11-24 我方招式能量圖換無邊框版:貼圖 key→檔名對照表(全域 FxArt);?fxart=old 整批退回舊檔,刪表上一列=單張退回 -->
-  <script src="data-stages.js?v=20261207a"></script>
+  <!-- 2026-11-19 快取版本號(大毛拍板):自家 js 一律帶 ?v=;js 線上 max-age=4 小時且 Cloudflare 邊緣快取,換查詢字串才會拿新檔。【上線時:只要任何程式檔有變,把本檔所有「v=20261207b」與下一行 NB_ASSET_V 一起換新】格式 YYYYMMDD+英文小寫序號(同日第二次上線 b、c…);phaser.min.js 等第三方檔不加 -->
+  <script>window.NB_ASSET_V = '20261207b';</script>
+  <script src="i18n.js?v=20261207b"></script><!-- 多語(tr()/getLang/setLang):中文原文=key,查無回原文;要在所有遊戲腳本之前載 -->
+<script src="battle-core.js?v=20261207b"></script>
+<script src="battle-vfx.js?v=20261207b"></script>
+  <script src="round-core.js?v=20261207b"></script><!-- 🆕2026-11-06 三輪(階段(a)前端):塊池/怪倍率共用核心;只定義全域 RoundCore、無副作用;接線全在 ROUNDS 開關(?rounds=1 / localStorage nb_rounds=1)後,預設關 -->
+  <script src="enemy-core.js?v=20261207b"></script><!-- 🆕2026-11-06 P2:敵人機制核心(遊戲與 sim 共用);只定義全域 EnemyCore、無副作用;接線全在 NEWMECH 開關(?newmech=1 / localStorage nb_newmech=1)後,預設關 -->
+  <script src="enemy-fx.js?v=20261207b"></script><!-- 🆕2026-11-24 敵技演出 EFX:開關解析＋定位純計算(只定義全域 EnemyFX、無副作用);火城(步 2)預設開、其他步預設關,?efx=0 全關＝舊演出(2026-11-27;規格 spec-enemy-skill-fx.md) -->
+  <script src="fx-art.js?v=20261207b"></script><!-- 🆕2026-11-24 我方招式能量圖換無邊框版:貼圖 key→檔名對照表(全域 FxArt);?fxart=old 整批退回舊檔,刪表上一列=單張退回 -->
+  <script src="data-stages.js?v=20261207b"></script>
   <script>
     /* ===== 純邏輯(N/EL/SHAPES/CONFIG/computeClears/種子亂數 等戰鬥核心已抽到 battle-core.js,瀏覽器當共用全域)===== */
     const KEYS = ['fire', 'wind', 'thunder', 'earth', 'water'];
@@ -1366,6 +1366,8 @@
     const ULT_M = { BIG: 9, PLUS: 12 };   // 2026-11-23/24 大毛:大招判定按「同屬格數」(一手內該屬各宮 hits[].cells 加總,鐵塊不計);≥BIG=大招(全體放全體版、非全體演單體版),≥PLUS=加強版(雙宮加強版畫面,只在全體時)
     const BIG9 = (() => { try { return !/[?&]big9=0(&|#|$)/.test(location.search); } catch (e) { return true; } })();   // 預設=新判定;網址 ?big9=0 退回舊判定(逐張卡看自己的宮清滿 9 格);?feel2=0 時整套新演出都不跑
     const FXP1 = (() => { try { return !/[?&]fxp1=0(&|#|$)/.test(location.search); } catch (e) { return true; } })();   // 🆕2026-12-07 特效第一包(docs/brief-fx-pack1-20261206.md):一般命中/普攻/小清不震、傷害數字讓開倒數、被剋哭臉/得意臉、水城詠唱十字去深色邊;預設開,網址 ?fxp1=0 整包退回改前(enemy-fx.js 另自讀同一參數)
+    const FXF1 = (() => { try { return !/[?&]fxf1=0(&|#|$)/.test(location.search); } catch (e) { return true; } })();   // 🆕2026-12-07 大毛手機回饋三件(docs/brief-fx-fixes-20261207.md):敵人頭上倒數縮小並移到頭頂上方;預設開,網址 ?fxf1=0 退回改前(2026-12-07 線上版)的倒數大小與位置
+    const FXF1_TOP = {};   // 敵圖貼圖 key → 圖裡最上面一列不透明像素佔圖高的比例(算一次就記住;算不出來記 -1)
     /*F2LVL-BEGIN*/
     function f2Levels(hits, cards, aoe, opt) {   // 級別判定(規格 2.1、2.2、2.4)。hits=結算 data.hits;cards=[{slot,el,b}](有飛出方塊的卡,由左到右);aoe=全體;opt={s5,rm,old,BIG,PLUS}
       const M = {}, hc = {}, big = new Set(), groups = [];   // M=各屬同屬格數;hc=各宮格數;big=大招卡 slot;groups=大招組[{el,slots,m,merged}](依組內最小卡片索引)
@@ -4459,6 +4461,7 @@
         this._runStartMs = Date.now();
       }   // 種子亂數:開戰播種(可由外部給種子=回放用),存 battleSeed
       preload() {
+        this._artRetry = []; this.load.off('loaderror', this._artLoadErr, this); this.load.on('loaderror', this._artLoadErr, this);   // 🆕2026-12-07 敵圖載入失敗記下來,開戰後自動重試(見 _artRetryRun)
         this.load.maxParallelDownloads = 6;   // 限制同時下載數→對弱伺服器/弱網路更穩(避免一次塞太多卡住)
         if (this._nm && !this.textures.exists('icon_anger')) this.load.image('icon_anger', 'art/ui/icon_anger.webp');   // 🆕P2 風城:賊鴨「生氣符號」=icon_anger(檔已存在、製作人尚未驗收 → 先占位;TODO 驗收後換正式圖)
         if (this._nm && DUCK_SEEK_ART_READY && !this.textures.exists('icon_duck_seek')) this.load.image('icon_duck_seek', 'art/ui/icon_duck_seek.webp');   // 🆕2026-11-11 賊鴨待標圖示(旗標 true 才載)
@@ -4562,6 +4565,7 @@
         return { D, y: (cy + szc * 0.367) - D * (fit.bottom - 0.5) + yNudge };
       }
       fitEnemySprite(e) {
+        e._baseSy = null;   // 2026-12-07 fxf1:等比體型(倒數頭頂位置用 baseScale;relayout 壓成正方形時才另記 _baseSy)
         if (!e.img || !e.sprite) return;
         if (e.sprite.texture.key.indexOf('card_') === 0) {   // 🕷️ 借透明橫式大圖(完整蜘蛛/鬼)當敵圖:等比縮放「不裁」、置中;三檔各自獨立→單魔王(this._soloBoss)/一般魔王/小兵
           const szc = e.cardW, solo = e.boss && this._soloBoss;   // 單魔王=全關只有這一隻魔王(生成時鎖定);比例/位置/影子皆獨立,不與中級魔王共用
@@ -4747,6 +4751,8 @@
         this.junkFx = null; this.junkNums = [];   // 🩹2026-11-01 鐵塊金屬外觀消失 bug:Scene 實例跨進場重用,舊 junkFx(Graphics)已隨 shutdown 被 destroy 卻仍是 truthy→drawJunkFx 不重建→金屬框/鋼條不渲染;與 blockSprites 一樣每次 create 重置
         this._finisher = null; this._stuckRetry = false; this._stuckLand = false; this._stuckLandT0 = null; this._lockBadges = null; this._lockedStore = {}; this.comboTx = null; this.hitTx = null;   // 🩹同款隱患:跨進場殘留的實例欄位(物件已隨 shutdown 銷毀/delayedCall 隨場景消失→旗標永遠 true 會讓 handleStuck 重試失效)
         this.cells = []; this.blockSprites = null; this.boxLabels = []; this.trayIcons = []; this.trayTweens = []; this.teamCards = []; this.drag = null; this.enemies = [];
+        this._artRetryRun();   // 🆕2026-12-07 敵圖首載失敗 → 每 3 秒重試、最多 3 次;載到就把場上用備用圖的怪換回正確圖
+        if (FXF1) { const _ft = () => this._fxf1CdTick(); this.events.on('postupdate', _ft); this.events.once('shutdown', () => this.events.off('postupdate', _ft)); }   // 🆕2026-12-07 fxf1:倒數縮放每幀同步
         BFX.makeTextures(this);   // 🆕2026-10-27 屬性爆發特效貼圖(soft/soft_e/ring/ring14/rock/leaf;已存在則跳過,restart 安全)
         if (this.dive) {   // 🎬進場:暗霧先蓋著→關卡橫幅(含隊長技)展開停~1.4秒→方塊粒子散→暗霧慢慢散開露出戰鬥
           const mist = this.add.rectangle(CX, H / 2, W, H, 0x1b1620, 1).setDepth(9000);
@@ -5076,11 +5082,13 @@
         for (let b = 0; b < 9; b++) { const br = Math.floor(b / 3) * 3, bc = (b % 3) * 3, cen = this.cellCenter(br + 1, bc + 1); this.boxLabels[b].setPosition(cen.x, cen.y); }
         this.trayHits.forEach(h => h.setPosition(h.x, TRAY_Y));
         if (this.tray) this.renderTray();
-        this.enemies.forEach(e => {
-          if (!e.card || e.dead) return; const x = e.card.x, cy = BATTLE_CY, sz = e.cardH;
-          e.card.setPosition(x, cy);
-          e.turnG.setPosition(x - sz / 2 + 12, cy - sz / 2 + 11); if (e.hpGfx) e.hpGfx.setPosition(e.hpx, cy + sz / 2 - 3); e.mark.setPosition(x, cy - sz / 2 - 4); if (e.shadow) e.shadow.setPosition(x, cy + Math.round(sz * 0.42)); if (e.weakBadge) e.weakBadge.setPosition(x, cy - sz / 2 - 28);   // 弱點徽章跟著視窗變動重新定位
-          const fy = e.img ? cy : cy - Math.round(sz * 0.14); if (e.img) e.sprite.setDisplaySize(sz, sz); e.baseScale = e.sprite.scaleX; if (e.bob) e.bob.stop(); e.sprite.setPosition(x, fy); e.restY = fy; e.bob = this.idleAnim(e, fy);
+        this.enemies.forEach(e => {   // 🩹2026-12-07b 重排修正(修錯,不受 ?fxf1 控制):原本 cy 一律取 BATTLE_CY(前後排擠成一排)、大圖 setDisplaySize(sz,sz) 壓成正方形且 baseScale 變小;改沿用生成時排位差 _cyOff+fitEnemySprite 等比重算,位置公式比照 spawnEnemies,盾罩跟著移
+          if (!e.card || e.dead) return; const x = e.card.x, cy = BATTLE_CY + (e._cyOff || 0), sz = e.cardH, dy = cy - (e.cy != null ? e.cy : cy);
+          e.cy = cy; e.card.setPosition(x, cy);
+          if (e.shadow) e.shadow.setPosition(x, cy + Math.round(sz * 0.42) + (e._five ? Math.round(sz * -0.1) : 0));   // fitEnemySprite(卡圖)會再精修到地面線
+          if (e.bob) e.bob.stop(); let fy; if (e.img) { this.fitEnemySprite(e); e.sprite.x = x; fy = e.sprite.y; } else { fy = cy - Math.round(sz * 0.14); e.sprite.setPosition(x, fy); } e.restY = fy; e.bob = this.idleAnim(e, fy);
+          const hu = this._headUp(e); e.turnG.setPosition(x - sz / 2 + 12, this._turnY(e)); if (e.hpGfx) e.hpGfx.setPosition(e.hpx, cy + (e.boss ? Math.round(sz * 0.40) : sz / 2) - 3); const mtw = !!e._markTw; this._markTwStop(e); e.mark.setPosition(x, cy - sz / 2 - 4 - hu); if (mtw) { e._markBaseY = e.mark.y; e._markTw = this.tweens.add({ targets: e.mark, y: e._markBaseY + 5, duration: 460, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); }   /* 目標箭頭的浮動補間記著舊 y,先停再以新位置重開(同 updateEnemies) */ if (e.weakBadge) e.weakBadge.setPosition(x, cy - sz / 2 - 28 - hu); if (e.gateTx) e.gateTx.setPosition(x, cy + sz / 2 + 9);
+          if (dy && e.labShield) { e.labShield.y += dy; const X = e._earthFx; if (X && X.pos && X.sh === e.labShield) X.pos.y += dy; }   // 盾罩(含數字環)跟著怪移
         });
       }
 
@@ -5913,7 +5921,34 @@
       }
       _efxGeo() { return { W, H, CX, BX0, PHP_Y, CARDS_Y, DPR, hpX: BX0 + (W - 2 * BX0) * Math.max(0.05, this.playerHP / this.maxHP), hpXs: BX0 + (W - 2 * BX0) * Math.max(0.05, Math.min(1, this.pHpRatio == null ? 1 : this.pHpRatio)) }; }   // 🆕EFX 敵技演出步 2:給 enemy-fx.js 讀版面常數與血條末端(只讀;hpX=目前血量、hpXs=血條動畫中的值)
       _headUp(e) { if (!e || !e.boss || !e.cardH) return 0; const y0 = e.cy - e.cardH / 2 + 11; return y0 - Math.min(y0, Math.max(40, y0 - Math.round(e.cardH * 0.3))); }   // 2026-11-18 大毛:魔王頭上指標(沙漏/目標箭頭/弱點徽章/守護½)整組上移 0.3×體型(szc 108≈32px),躲開盾罩中央大字(石頭怪 n COMBO);沙漏中心不高於 y=40(不頂到上緣),本來就更高(極矮螢幕)則不動
-      _turnY(e) { return e.cy - e.cardH / 2 + 11 - this._headUp(e); }   // 沙漏休止 y(建立/跳動回位共用;雜兵 _headUp=0=原值)
+      _turnY(e) { const y0 = e.cy - e.cardH / 2 + 11 - this._headUp(e); return (typeof FXF1 !== 'undefined' && FXF1) ? this._fxf1TurnY(e, y0) : y0; }   // 沙漏休止 y(建立/跳動回位共用;雜兵 _headUp=0=原值)
+      _fxf1ArtTop(key) {   // 🆕2026-12-07 fxf1:貼圖最上面一列不透明像素佔圖高的比例(縮成寬 64 掃 alpha;同 key 只算一次)
+        if (FXF1_TOP[key] != null) return FXF1_TOP[key] < 0 ? null : FXF1_TOP[key];
+        let v = -1;
+        try { const tex = this.textures.get(key), fr = tex && tex.get(), src = tex && tex.getSourceImage(); const fw = fr ? fr.cutWidth : 0, fh = fr ? fr.cutHeight : 0;
+          if (src && fw > 0 && fh > 0) { const cw = 64, ch = Math.max(1, Math.round(fh * cw / fw)), cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const cx = cv.getContext('2d'); cx.drawImage(src, fr.cutX, fr.cutY, fw, fh, 0, 0, cw, ch); const d = cx.getImageData(0, 0, cw, ch).data;
+            for (let r = 0; r < ch && v < 0; r++) for (let c = 0; c < cw; c++) if (d[(r * cw + c) * 4 + 3] > 60) { v = r / ch; break; } } } catch (er) { v = -1; }
+        FXF1_TOP[key] = v; return v < 0 ? null : v;
+      }
+      _fxf1CdK(e) { const tx = e && e.turnTx; const fs = (tx && tx.style && parseInt(tx.style.fontSize, 10)) || 18; if (fs <= 18) return 1; const tn = Math.max(18, Math.min(24, Math.round((e.cardW || 96) * 0.2))); return Math.min(1, tn / fs); }   // 倒數縮放:敵技演出的大號倒數(數字 26px)依怪的體型縮到 18~24px;一般 18px 倒數不縮
+      _fxf1TurnY(e, y0) {   // 倒數休止 y:放到怪圖實際頭頂上方(不蓋臉);原位置本來就在頭頂上方就不動;不高於 y=34(不頂到上緣金幣列)
+        const sp = e.sprite; if (!e.img || !sp || !sp.texture || !sp.height) return y0;
+        const f = this._fxf1ArtTop(sp.texture.key); if (f == null) return y0;
+        const sc = Math.abs(e._baseSy || e.baseScale || sp.scaleY || 1), dh = sp.height * sc, top = (e.restY != null ? e.restY : sp.y) - dh * sp.originY + f * dh;
+        return Math.max(34, Math.min(y0, Math.round(top - 13)));
+      }
+      _fxf1CdTick() { (this.enemies || []).forEach(e => { const tg = e && e.turnG; if (!tg || !tg.scene || !e.turnTx || !e.turnTx.scene) return; const k = this._fxf1CdK(e); if (Math.abs(tg.scaleX - k) > 0.005) tg.setScale(k); }); }   // 每幀:倒數大小跟著「是不是敵技大號倒數」與怪的體型
+      _artLoadErr(file) { if (!file || file.type !== 'image' || !/^(card_|mon_|grunt|boss_)/.test(file.key || '')) return; const L = this._artRetry || (this._artRetry = []); const u = String(file.url || '').replace(/[?&]r=\d+$/, ''); if (!u) return; if (!L.some(o => o.k === file.key)) L.push({ k: file.key, u, n: 0 }); }   // 🆕2026-12-07 只記敵人/卡圖(手機 4G 斷一下);重試失敗會再進來,同 key 不重複記
+      _artRetryRun() {   // 🆕2026-12-07 大毛「圖偶爾會跑不出來」補強:首載失敗時 enemyTexKey 會先退回別張圖(怪照樣看得到),這裡在背景重抓正確那張;3 秒一次、每張最多 3 次
+        const L = (this._artRetry || []).filter(o => o.n < 3 && !this.textures.exists(o.k)); if (!L.length) return;
+        this.time.delayedCall(3000, () => {
+          if (!this.sys || !this.sys.isActive()) return; const Q = L.filter(o => !this.textures.exists(o.k)); if (!Q.length) return;
+          Q.forEach(o => { o.n++; this.load.image(o.k, o.u + (o.u.indexOf('?') < 0 ? '?' : '&') + 'r=' + o.n); });
+          this.load.once('complete', () => { if (!this.sys || !this.sys.isActive()) return; this._artSwapBack(); this._artRetryRun(); });
+          try { this.load.start(); } catch (er) { }
+        });
+      }
+      _artSwapBack() { (this.enemies || []).forEach(e => { if (!e || e.dead || !e.img || !e.sprite || !e.sprite.active) return; const tk = this.enemyTexKey(e); if (tk && tk !== e.sprite.texture.key && this.textures.exists(tk)) { e.sprite.setTexture(tk); this.fitEnemySprite(e); e.restY = e.sprite.y; } }); }   // 重抓到的圖:場上用備用圖的怪換回該用的圖(寫法同變身換圖)
       _markTwStop(e) { if (!e || !e._markTw) return; e._markTw.stop(); e._markTw = null; if (e.mark && e.mark.scene && e._markBaseY != null) e.mark.setY(e._markBaseY); }   // 2026-11-22 補間洩漏修補:目標箭頭浮動(無限)停掉、回基準位置;之後再成為目標會由 updateEnemies 重建
       _enTwDrop(o) {   // 2026-11-22 補間洩漏修補:換波/重生銷毀舊怪前,停掉「這隻怪自己」的無限補間與待機計時器(一次性演出不停,死亡光等照演)
         if (!o) return; this._markTwStop(o); if (o.bob) { o.bob.stop(); o.bob = null; } if (o._breathTw) { o._breathTw.stop(); o._breathTw = null; }
@@ -5936,7 +5971,7 @@
         const _bonusHere = this._bonusStagePos && this.stage === this._bonusStagePos;   // 🆕2026-08-02 bonus 關(插在 S2 之後):自建陣容,不吃 spawnStage
         const _spawnSi = (this._bonusStagePos && this.stage > this._bonusStagePos) ? this.stage - 2 : this.stage - 1;   // bonus 槽會讓後面各關的 stagesEff index 多 1→真正 spawnStage(無 bonus 概念)要扣回來,才對得到真正 S3 的資料
         this.enemies = this.f2lab ? this._f5LabEnemies() : this.enemyLab ? this.labBossEnemies() : (this.tut ? this.tutEnemies() : this.lesson ? this.lessonEnemies() : _bonusHere ? this.spawnBonusEnemies() : this._encOn ? this._encEnemies(_spawnSi, true) : spawnStage(this.dungeonId, this.diff.key, _spawnSi, this.moneyDay));   // 敵技實驗室=魔王陣型(王中+2小兵);headless 生敵 → data-stages.spawnStage(場景與 sim 共用同一份 model 數學);教學=固定 3 火敵;練習課程=固定單敵;bonus=前後方塊怪夾中間金屬/金錢獎勵怪
-        if (this.round && !_bonusHere) RoundCore.tuneEnemies(this.enemies, this._roundTune, this.round, { dk: (this.diff && this.diff.key) || 'normal', stage: _spawnSi + 1, grow2: GROW2 });   // 🆕三輪怪倍率:順序=spawnStage → tuneEnemies → _ecInitEnemies;第二輪恆等不動物件;金屬/金錢/寶玉與 bonus 關不乘
+        if (this.round && !_bonusHere) RoundCore.tuneEnemies(this.enemies, this._roundTune, this.round, { dk: (this.diff && this.diff.key) || 'normal', stage: _spawnSi + 1, grow2: GROW2, city: this.dungeonId });   // 2026-12-07 五城重校:多傳 city(五屬城才查得到魔王關加成表,見 round-core BOSS_STAGE_BY)   // 🆕三輪怪倍率:順序=spawnStage → tuneEnemies → _ecInitEnemies;第二輪恆等不動物件;金屬/金錢/寶玉與 bonus 關不乘
         this._soloBoss = this.enemies.length === 1 && !!(this.enemies[0] && this.enemies[0].boss);   // 🐲 單魔王關(全關只有一隻魔王,如上級)→ fitEnemySprite 用獨立比例/位置/影子;生成時鎖定,雜兵死光/變身也不誤判
         if (this._nm) this._ecJewelSweepStale();   // 🆕2026-11-09 寶玉怪:換關/重生先清上一批殘留核心格(物件已失聯)
         this._ecInitEnemies(); this._ecRareInit();   // 🆕P2:新機制開關開啟時,火城哥布林(旗標判斷)交給 EnemyCore 初始化(抽首個 CD/骷髏);關閉=立刻 return,零影響。放在下面隊長延遲之前→延遲疊加在核心抽的 CD 上
@@ -5979,7 +6014,7 @@
           e.cardW = szc; e.cardH = szc;
           e.card = this.add.rectangle(x, cy, szc, szc, 0x000000, 0).setInteractive();   // 無底色:透明矩形只當點擊區
           e.card.on('pointerdown', (p) => this._enemyDown(i, p));
-          e.cy = cy; e._five = FIVE || FOUR;   // FIVE=前3後2陣型(塔初級S1)→影子微上移貼齊縮小的腳
+          e.cy = cy; e._cyOff = cy - BATTLE_CY; e._five = FIVE || FOUR;   // _cyOff:生成時的排位差(前/後排、魔王下移),relayout 重排沿用; FIVE=前3後2陣型(塔初級S1)→影子微上移貼齊縮小的腳
           e.shadow = this.add.ellipse(x, cy + Math.round(szc * 0.42) + ((FIVE || FOUR) ? Math.round(szc * -0.1) : 0), Math.round(szc * (e.boss ? 0.82 : 0.6)), Math.round(szc * 0.16), 0x000000, 0.4);   // 各自腳下陰影(魔王較寬;偏移隨 szc 縮放→大小螢幕一致;fitEnemySprite 會再精修)
           const tk = this.enemyTexKey(e);
           if (tk) {   // 有怪物圖→以實體高度統一體型 + 對齊腳底;否則用 emoji 臉
@@ -11990,8 +12025,8 @@
           const fl = this.add.circle(x, y, R, 0xff3a2a, 0.6).setBlendMode(ADD).setDepth(DEPTH.fx); this.tweens.add({ targets: fl, scale: 2.2, alpha: 0, duration: 440, ease: 'Quad.out', onComplete: () => fl.destroy() });
           const rg = this.add.circle(x, y, R * 0.6, 0xff3a2a, 0).setStrokeStyle(5, 0xff6a4a, 0.95).setBlendMode(ADD).setDepth(DEPTH.fx); this.tweens.add({ targets: rg, scale: 3, alpha: 0, duration: 500, ease: 'Quad.out', onComplete: () => rg.destroy() });
           const sc = e.baseScale || sp.scaleX || 1, ry = (e.restY != null ? e.restY : sp.y);
-          if (e.bob) { e.bob.stop(); e.bob = null; } if (e.knockTw) { e.knockTw.stop(); e.knockTw = null; } this._breathStop(e); this.tweens.killTweensOf(sp); sp.setY(ry); sp.setScale(sc);
-          this.tweens.add({ targets: sp, scaleX: sc * 1.18, scaleY: sc * 1.18, duration: 150, yoyo: true, ease: 'Quad.out', onComplete: () => { if (sp.active) sp.setScale(sc); if (!e.dead) this.refreshBob(e); } });
+          if (e.bob) { e.bob.stop(); e.bob = null; } if (e.knockTw) { e.knockTw.stop(); e.knockTw = null; } this._breathStop(e); this.tweens.killTweensOf(sp); sp.setY(ry); sp.setScale(sc); if (!e.dead) sp.setAlpha(1);   // 🩹2026-12-07 大毛「圖偶爾會跑不出來」:石頭王開場就守護 → 這裡殺掉入場淡入補間(alpha 停在 0)只補回 y/縮放 → 本體永遠隱形;補回 alpha
+          this.tweens.add({ targets: sp, scaleX: sc * 1.18, scaleY: sc * 1.18, duration: 150, yoyo: true, ease: 'Quad.out', onComplete: () => { if (sp.active) sp.setScale(sc); if (!e.dead) this._fxf1ShieldDue(e); if (!e.dead) this.refreshBob(e); } });   // 🩹同上:入場放大補間被殺 → 它 onComplete 裡的盾罩展開沒跑,這裡補
           e.sprite.setTint(0xff7a6a); this.time.delayedCall(320, () => { if (e.sprite && !e.dead) { if (e.sealed > 0) e.sprite.setTint(0xaad8ff); else e.sprite.clearTint(); } });
           this.shakeCam(160, 0.006);
         } else {
@@ -12113,8 +12148,8 @@
         const fl = this.add.circle(x, y, R, 0xff3a2a, st === 2 ? 0.8 : 0.6).setBlendMode(ADD).setDepth(DEPTH.fx); this.tweens.add({ targets: fl, scale: st === 2 ? 2.8 : 2.2, alpha: 0, duration: 440, ease: 'Quad.out', onComplete: () => fl.destroy() });
         for (let k = 0; k < st; k++) { const rg = this.add.circle(x, y, R * 0.6, 0xff3a2a, 0).setStrokeStyle(5, 0xff6a4a, 0.95).setBlendMode(ADD).setDepth(DEPTH.fx); this.tweens.add({ targets: rg, scale: 3 + k, alpha: 0, duration: 500 + k * 160, delay: k * 120, ease: 'Quad.out', onComplete: () => rg.destroy() }); }
         const sp = e.sprite, ry = (e.restY != null ? e.restY : sp.y), sc = e.baseScale || sp.scaleX || 1;   // 縮放彈:比照 enemyAttack 先停晃動/呼吸、重置比例,彈完還原待機
-        if (e.bob) { e.bob.stop(); e.bob = null; } if (e.knockTw) { e.knockTw.stop(); e.knockTw = null; } this._breathStop(e); this.tweens.killTweensOf(sp); sp.setY(ry); sp.setScale(sc);
-        this.tweens.add({ targets: sp, scaleX: sc * (st === 2 ? 1.32 : 1.2), scaleY: sc * (st === 2 ? 1.32 : 1.2), duration: 150, yoyo: true, repeat: st === 2 ? 1 : 0, ease: 'Quad.out', onComplete: () => { if (sp.active) sp.setScale(sc); if (!e.dead) this.refreshBob(e); } });
+        if (e.bob) { e.bob.stop(); e.bob = null; } if (e.knockTw) { e.knockTw.stop(); e.knockTw = null; } this._breathStop(e); this.tweens.killTweensOf(sp); sp.setY(ry); sp.setScale(sc); if (!e.dead) sp.setAlpha(1);   // 🩹2026-12-07 同 _ecRockRageFx:殺入場補間後補回 alpha
+        this.tweens.add({ targets: sp, scaleX: sc * (st === 2 ? 1.32 : 1.2), scaleY: sc * (st === 2 ? 1.32 : 1.2), duration: 150, yoyo: true, repeat: st === 2 ? 1 : 0, ease: 'Quad.out', onComplete: () => { if (sp.active) sp.setScale(sc); if (!e.dead) this._fxf1ShieldDue(e); if (!e.dead) this.refreshBob(e); } });
         e.sprite.setTint(0xff7a6a); this.time.delayedCall(320, () => { if (e.sprite && !e.dead) { if (e.sealed > 0) e.sprite.setTint(0xaad8ff); else e.sprite.clearTint(); } });
         this.shakeCam(st === 2 ? 260 : 200, st === 2 ? 0.012 : 0.008); this.labSnd && this.labSnd('s_boom', st === 2 ? 0.6 : 0.45);
         this._mechAdd('water_rage'); this._mechCheck(900);   // ⑳ 第一次進入憤怒(任一段)
@@ -13137,7 +13172,9 @@
           onComplete: () => { sp.setScale(bs); sp.setY(ry); this.refreshBob(e); if (e._shieldPending && !e.dead && (!this.enemyG || this.enemyG.alpha >= 1)) { e._shieldPending = false; this._buildATField(e, e.shieldKind || 'hit'); } }   // 🛡盾罩在落地瞬間展開(對齊「怪出現後才展開」)。2026-10-28:加 enemyG 可見門檻——俯衝轉場時 spawnEnemies 會先跑一輪隱藏入場,盾罩掛場景根層不受 enemyG 隱藏,會在橫幅期間先現身(使用者回報「怪還沒登場力場就展開」);隱藏輪保留 pending,等橫幅後第二輪入場落地才展開
         });
         [e.turnG, e.hpGfx, e.shadow, e.weakBadge].forEach(o => { if (o) { o.setAlpha(0); this.tweens.add({ targets: o, alpha: 1, duration: 300, delay: delay + 150 }); } });
+        this.time.delayedCall(delay + 520, () => { if (e.dead || e.sprite !== sp || !sp.active || e._fxSt || e._f6Off || e._revPend) return; if (sp.alpha < 1 && !this.tweens.getTweensOf(sp).some(t => t.data && t.data.some(d => d.key === 'alpha'))) sp.setAlpha(1); this._fxf1ShieldDue(e); });   // 🩹2026-12-07 保險:入場淡入/放大補間被別的演出(憤怒、受擊、擊退…)殺掉 → 入場結束時本體若還半透明且沒有別的淡入淡出在跑就補回全亮,盾罩也補展開(比照盾罩保險網)
       }
+      _fxf1ShieldDue(e) { if (e && e._shieldPending && !e.dead && (!this.enemyG || this.enemyG.alpha >= 1)) { e._shieldPending = false; this._buildATField(e, e.shieldKind || 'hit'); } }   // 入場落地才展開的盾罩(同 enemyEnter 放大補間 onComplete 的條件)
       // 過關前進:鏡頭往前推一下 + 直向速度線往下刷過(像往深處前進到下一關)
       stageAdvanceFX() {
         const cam = this.cameras.main;
